@@ -19,6 +19,12 @@ def current_player_id(game: GameSession) -> str | None:
 
 
 def revealed_for(game: GameSession, player_id: str) -> list[str]:
+    """
+    Возвращает список id карт, которые игрок уже раскрыл.
+
+    Если игрок ещё ничего не раскрывал, функция автоматически создаёт
+    для него пустой список в game.revealed и возвращает его.
+    """
     return game.revealed.setdefault(player_id, [])
 
 
@@ -44,11 +50,24 @@ def is_cards_available(game: GameSession, player_id: str, card_id: str) -> bool:
 # --- старт круга ---
 
 def start_reveal_round(game: GameSession, duration: int = 60) -> RevealRound:
-    game.reveal_rounds_done += 1
-    round_number = game.reveal_rounds_done
-    reveal_limit = 3 if round_number == 1 else 1
+    """
+    Запускает новый круг поочерёдного раскрытия карт.
 
-    order = list(game.players.keys())
+    1. Определяет номер круга и лимит карт (3 для первого, 1 для остальных).
+    2. Формирует очередь из игроков, у которых ещё есть нераскрытые карты.
+    3. Перемешивает очередь и устанавливает таймер (deadline).
+    4. Переводит игру в фазу Phase.REVEAL.
+
+    Возвращает созданный объект RevealRound.
+    """
+    game.reveal_rounds_done += 1
+    round_number = game.reveal_rounds_done # номер раунда от 1
+    reveal_limit = 3 if round_number == 1 else 1 # колво карт, которые нужно раскрыть в раунде
+
+    order = [
+        pid for pid, st in game.players.items()
+        if len(revealed_for(game, pid)) < len(st.cards)
+    ]
     random.shuffle(order)
 
     rr = RevealRound(

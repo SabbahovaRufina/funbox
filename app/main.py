@@ -281,6 +281,15 @@ async def handle_player_message(code: str, player_id: str, msg: dict) -> None:
 
 
 def _start_reveal_timeout_task(code: str) -> None:
+    """
+    Запускает фоновый процесс (asyncio.Task), который будет следить
+    за таймером текущего хода.
+
+    1. Если для этого лобби уже есть активный таймер — отменяет его (чтобы не было дублей).
+    2. Определяет on_event — что делать, когда время выйдет
+       (разослать сообщение о таймауте и передать ход следующему).
+    3. Запускает фоновую задачу и сохраняет её в реестре _reveal_tasks.
+    """
     old = _reveal_tasks.pop(code, None)
     if old and not old.done():
         old.cancel()
