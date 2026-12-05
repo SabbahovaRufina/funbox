@@ -63,7 +63,7 @@ async def ws_host(websocket: WebSocket, code: str):
     await manager.connect_host(code, websocket)
 
     # сообщаем хосту актуальный список игроков
-    await manager.send_to_host(code, {
+    await manager.broadcast_all(code, {
         "type": "players_update",
         "data": [p.to_dict() for p in lobby.all_players()],
     })
@@ -114,7 +114,7 @@ async def handle_host_message(code: str, msg: dict) -> None:
         lobby.started = True
         lobby.game = generate_game(lobby)
         # 1) хосту — катастрофа
-        await manager.send_to_host(code, {
+        await manager.broadcast_all(code, {
             "type": "catastrophe",
             "data": {
                 "title": lobby.game.catastrophe.title,
@@ -198,7 +198,7 @@ async def ws_player(websocket: WebSocket, code: str, name: str = "Player"):
     })
 
     # хосту — обновлённый список
-    await manager.send_to_host(code, {
+    await manager.broadcast_all(code, {
         "type": "players_update",
         "data": [p.to_dict() for p in lobby.all_players()],
     })
@@ -214,7 +214,7 @@ async def ws_player(websocket: WebSocket, code: str, name: str = "Player"):
         lobby = lobby_store.get(code)          # свежая ссылка
         if lobby:
             lobby.remove_player(player.id)
-            await manager.send_to_host(code, {
+            await manager.broadcast_all(code, {
                 "type": "players_update",
                 "data": [p.to_dict() for p in lobby.all_players()],
             })

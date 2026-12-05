@@ -4,81 +4,239 @@
 <meta charset="utf-8">
 <title>Player</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 24px auto; padding: 0 16px; }
-  .hidden { display: none; }
-  #welcome { text-align: center; margin-top: 40px; }
-  input { padding: 8px; font-size: 16px; margin: 4px 0; width: 100%; box-sizing: border-box; }
-  button { padding: 10px 16px; font-size: 16px; cursor: pointer; margin-top: 8px; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
+  :root {
+    --graphite: #2d3136;
+    --graphite-light: #4a5057;
+    --rose: #c9929b;
+    --rose-light: #fcf6f7;
+    --white-glass: rgba(255, 255, 255, 0.92);
+  }
 
-  /* Карты-кнопки */
+  body {
+    font-family: system-ui, sans-serif;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0;
+
+    background-image: url('/static/bunker.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-color: var(--graphite);
+
+    min-height: 100vh;
+    color: var(--graphite);
+  }
+
+  .hidden { display: none !important; }
+
+  /* Экраны входа */
+  #join-screen, #welcome {
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin: 24px auto;
+    max-width: 90%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  input { padding: 10px; font-size: 16px; margin: 8px 0; width: 100%; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; color: var(--graphite); }
+
+  button#join {
+    padding: 12px 16px; font-size: 16px; cursor: pointer; margin-top: 8px; width: 100%;
+    background: var(--rose); color: white; border: none; border-radius: 6px; font-weight: bold;
+    transition: opacity 0.2s;
+  }
+  button#join:hover { opacity: 0.9; }
+
+  /* Верхнее меню */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .top-bar button {
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--graphite-light);
+    background: #fff;
+    color: var(--graphite);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .top-bar button.active {
+    background: var(--rose);
+    color: #fff;
+    border-color: var(--rose);
+  }
+
+  /* Таймер */
+  .timer {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--graphite);
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+  .timer.low { color: #d9534f; }
+
+  /* Плашка очереди (теперь тянется) */
+  .turn-order {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--graphite-light);
+
+    /* Даем ей занять всё свободное место */
+    flex: 1;
+    text-align: right;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Выделение своего ника */
+  .turn-order .me { color: var(--rose); }
+
+  /* Контентная часть */
+  .tab-content {
+    padding: 16px;
+  }
+
+  /* Карточки */
   .card {
     display: block; width: 100%; box-sizing: border-box; text-align: left;
-    border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin: 6px 0;
-    background: #fff; font: inherit; color: inherit;
-    transition: border-color .15s, background .15s, transform .05s;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 8px; padding: 12px 14px; margin: 8px 0;
+
+    background: var(--white-glass);
+    backdrop-filter: blur(4px);
+
+    font: inherit; color: var(--graphite);
+    transition: all .15s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
   }
   .card b { text-transform: capitalize; }
-  .card .muted { color: #888; font-size: 13px; }
+  .card .muted { color: var(--graphite-light); font-size: 13px; margin-top: 6px; }
 
-  /* Активна — в свой ход, ещё не раскрыта */
-  .card.clickable { cursor: pointer; }
-  .card.clickable:hover { border-color: #90cdf4; background: #f0f9ff; }
+  /* Активная карта (когда можно кликнуть) */
+  .card.clickable {
+    cursor: pointer;
+    border-color: var(--rose);
+    box-shadow: 0 0 0 2px var(--rose-light);
+  }
+  .card.clickable:hover {
+    background: #fff;
+    box-shadow: 0 4px 8px rgba(201, 146, 155, 0.2);
+  }
   .card.clickable:active { transform: scale(.99); }
 
-  /* Неактивна — вне хода */
-  .card.disabled { cursor: not-allowed; opacity: .7; }
+  .card.disabled { cursor: not-allowed; opacity: .6; }
+  .card.revealed { opacity: .6; background: #f0f0f0; border-style: dashed; cursor: default; box-shadow: none; }
 
-  /* Раскрыта */
-  .card.revealed { opacity: .55; background: #f7fafc; border-style: dashed; cursor: default; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+           background: #e2e8f0; color: var(--graphite-light); margin-left: 6px; font-weight: bold; }
+  .badge.revealed { background: var(--rose); color: #fff; }
 
-  .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px;
-           background: #edf2f7; color: #4a5568; margin-left: 6px; }
-  .badge.revealed { background: #c6f6d5; color: #276749; }
+  /* --- БЛОК КАТАСТРОФЫ (Простой и аккуратный) --- */
+  .catastrophe-box {
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--rose);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
 
-  .timer { font-size: 20px; font-weight: bold; color: #2b6cb0; }
-  .timer.low { color: #c53030; }
-  .panel { border: 1px solid #cbd5e0; border-radius: 10px; padding: 14px; margin: 14px 0; background: #f7fafc; }
-  .turn-banner { font-size: 16px; font-weight: 600; margin: 8px 0; }
-  .turn-banner.mine { color: #2f855a; }
-  .turn-banner.not-mine { color: #718096; }
+  .catastrophe-box h3 {
+    margin: 0 0 12px 0;
+    color: var(--rose);
+    font-size: 20px;
+    font-weight: 800;
+    border-bottom: 1px solid var(--rose-light);
+    padding-bottom: 10px;
+  }
 
-  #log { color: #aaa; font-size: 11px; max-height: 120px; overflow: auto; }
-  .hint { font-size: 13px; color: #d97706; }
+  .catastrophe-box p {
+    margin: 0 0 16px 0;
+    line-height: 1.5;
+    color: var(--graphite);
+    font-size: 15px;
+  }
+
+  .catastrophe-capacity {
+    display: inline-block;
+    background: var(--rose-light);
+    color: var(--graphite);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid var(--rose);
+  }
+
+  #log { color: rgba(255,255,255,0.6); font-size: 11px; max-height: 120px; overflow: auto; margin: 20px 16px; padding-bottom: 24px; }
 </style>
 </head>
 <body>
 
 <!-- Экран входа -->
 <div id="join-screen">
-  <h1>Игрок</h1>
+  <h1 style="margin-top:0;">Игрок</h1>
   <input id="name" placeholder="Имя">
   <input id="code" placeholder="Код лобби">
   <button id="join">Войти</button>
-  <p id="error" style="color:red"></p>
+  <p id="error" style="color:#d9534f; font-size: 14px; margin-top: 10px; font-weight: bold;"></p>
 </div>
 
 <!-- Приветственный экран -->
 <div id="welcome" class="hidden">
-  <h1>Привет, <span id="welcome-name"></span>!</h1>
+  <h1 style="margin-top:0;">Привет, <span id="welcome-name"></span>!</h1>
   <p>Ты в лобби <b id="welcome-code"></b></p>
-  <p>Ждём начала игры…</p>
+  <p style="color: var(--graphite-light);">Ждём начала игры…</p>
 </div>
 
-<!-- Экран игры: карты + статус хода -->
+<!-- Экран игры -->
 <div id="game-screen" class="hidden">
-  <h2>Твои карты</h2>
-  <p class="muted">Пол: <span id="player-gender">—</span></p>
 
-  <div class="panel">
-    <div id="turn-banner" class="turn-banner not-mine">Ожидание…</div>
-    <div id="timer-row" class="hidden">
-      <span class="timer" id="timer">—</span>
-    </div>
-    <div id="turn-hint" class="hint hidden"></div>
+  <!-- Верхнее меню -->
+  <div class="top-bar">
+    <button id="btn-catastrophe">Катастрофа</button>
+    <button id="btn-cards" class="active">Карты</button>
+
+    <span class="timer" id="timer">—</span>
+    <!-- Плашка очереди теперь растягивается на остаток ширины -->
+    <div class="turn-order" id="turn-order" title="Очередь хода">—</div>
   </div>
 
-  <div id="cards"></div>
+  <!-- Вкладка: Катастрофа -->
+  <div id="tab-catastrophe" class="tab-content hidden">
+    <div class="catastrophe-box">
+      <h3 id="catastrophe-title">Название</h3>
+      <p id="catastrophe-desc">Описание катастрофы...</p>
+      <div class="catastrophe-capacity" id="catastrophe-capacity"></div>
+    </div>
+  </div>
+
+  <!-- Вкладка: Карты -->
+  <div id="tab-cards" class="tab-content">
+    <div id="cards"></div>
+  </div>
+
 </div>
 
 <pre id="log"></pre>
@@ -92,12 +250,16 @@ const log = (s) => { logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scro
 
 let ws = null;
 let myId = null;
-let myCards = [];              // [{id, field, title, description}]
-let revealedIds = new Set();   // что я уже раскрыл (глобально)
-let currentLimit = 3;          // лимит карт на этот ход (для инфо)
-let revealedThisTurn = 0;      // сколько раскрыто в текущем ходе (сбрасывается при reveal_turn)
+let myCards = [];
+let revealedIds = new Set();
+let currentLimit = 3;
+let revealedThisTurn = 0;
 let myTurn = false;
 let timerInterval = null;
+
+let currentOrder = [];
+let currentPlayerId = null;
+const playerNames = {};
 
 const FIELD_TITLES = {
   profession: 'Профессия',
@@ -117,39 +279,50 @@ function escapeHtml(s) {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-// --- таймер ---
+// --- Переключение вкладок ---
+document.getElementById('btn-catastrophe').onclick = () => {
+  document.getElementById('btn-catastrophe').classList.add('active');
+  document.getElementById('btn-cards').classList.remove('active');
+  document.getElementById('tab-catastrophe').classList.remove('hidden');
+  document.getElementById('tab-cards').classList.add('hidden');
+};
 
+document.getElementById('btn-cards').onclick = () => {
+  document.getElementById('btn-cards').classList.add('active');
+  document.getElementById('btn-catastrophe').classList.remove('active');
+  document.getElementById('tab-cards').classList.remove('hidden');
+  document.getElementById('tab-catastrophe').classList.add('hidden');
+};
+
+// --- Таймер ---
 function startTimer(seconds) {
   stopTimer();
   const el = document.getElementById('timer');
-  const row = document.getElementById('timer-row');
-  row.classList.remove('hidden');
+  if (!el) return;
 
   let left = Math.max(0, Math.floor(seconds));
-  el.textContent = `${left} с`;
+  el.textContent = `${left}с`;
   el.classList.toggle('low', left <= 10);
 
   timerInterval = setInterval(() => {
     left -= 1;
     if (left <= 0) {
-      el.textContent = '0 с';
+      el.textContent = '0с';
       el.classList.add('low');
       stopTimer();
       return;
     }
-    el.textContent = `${left} с`;
+    el.textContent = `${left}с`;
     el.classList.toggle('low', left <= 10);
   }, 1000);
 }
 
 function stopTimer() {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  const row = document.getElementById('timer-row');
-  if (row) row.classList.add('hidden');
+  document.getElementById('timer').textContent = '—';
 }
 
-// --- рендер карт как кнопок ---
-
+// --- Рендер карт ---
 function renderCards() {
   const box = document.getElementById('cards');
   box.innerHTML = '';
@@ -160,11 +333,10 @@ function renderCards() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'card';
-    btn.dataset.cardId = c.id;
 
     if (isRevealed) {
       btn.classList.add('revealed');
-      btn.disabled = false; // оставляем «нажимаемой» визуально, но обработчик не вешаем
+      btn.disabled = false;
     } else if (myTurn) {
       btn.classList.add('clickable');
     } else {
@@ -177,71 +349,63 @@ function renderCards() {
       `<b>${escapeHtml(fieldTitle)}</b>: ${escapeHtml(c.title)}${badge}` +
       (c.description ? `<div class="muted">${escapeHtml(c.description)}</div>` : '');
 
-    // Клик: раскрываем только если сейчас мой ход и карта не раскрыта
     btn.onclick = () => onCardClick(c.id);
-
     box.appendChild(btn);
   }
 }
 
 function onCardClick(cardId) {
-  if (!myTurn) {
-    // TODO: показать уведомление «сейчас не твой ход»
-    log('не твой ход — клик проигнорирован');
-    return;
-  }
-  if (revealedIds.has(cardId)) return; // уже раскрыта
-  if (revealedThisTurn >= currentLimit) {
-    log('лимит раскрытий на этот ход исчерпан');
-    return;
-  }
-
-  // шлём одну карту — сервер добавит её в revealed
+  if (!myTurn || revealedIds.has(cardId) || revealedThisTurn >= currentLimit) return;
   ws.send(JSON.stringify({ type: 'reveal_cards', data: { card_ids: [cardId] } }));
   log('→ reveal_cards ' + cardId);
-  // Ждём reveal_ack, чтобы пометить как раскрытую (не оптимистично,
-  // чтобы не рассинхронизироваться с сервером)
 }
 
-// --- статус хода ---
+// --- Плашка очереди ---
+function renderTurnOrder() {
+  const el = document.getElementById('turn-order');
 
-function setTurnBanner(text, mine) {
-  const el = document.getElementById('turn-banner');
-  el.textContent = text;
-  el.classList.toggle('mine', !!mine);
-  el.classList.toggle('not-mine', !mine);
-}
-
-function showMyTurn(seconds) {
-  myTurn = true;
-  revealedThisTurn = 0;
-  setTurnBanner('Твой ход! Раскрой карты и объясни, почему тебя стоит взять.', true);
-  document.getElementById('turn-hint').classList.remove('hidden');
-  document.getElementById('turn-hint').textContent =
-    'Нажми на карту, чтобы раскрыть её. Потом расскажи о себе — таймер продолжает идти.';
-  startTimer(seconds);
-  renderCards();
-}
-
-function showWaiting(playerId, seconds) {
-  myTurn = false;
-  const mine = playerId === myId;
-
-  if (mine) {
-    // на случай, если reveal_turn пришёл про меня — сразу в мой ход
-    showMyTurn(seconds);
+  if (!currentOrder.length || !currentPlayerId) {
+    el.textContent = '—';
     return;
   }
 
-  setTurnBanner(playerId ? `Сейчас ходит: ${playerId}` : 'Ожидание…', false);
-  document.getElementById('turn-hint').classList.add('hidden');
+  let idx = currentOrder.indexOf(currentPlayerId);
+  if (idx === -1) idx = 0;
+
+  const parts = [];
+  for (let i = 0; i < 3; i++) {
+    if (idx + i < currentOrder.length) {
+      const pid = currentOrder[idx + i];
+      let name = playerNames[pid] || 'Игрок';
+
+      if (pid === myId) {
+        parts.push(`<span class="me">${escapeHtml(name)}</span>`);
+      } else {
+        parts.push(`<span>${escapeHtml(name)}</span>`);
+      }
+    }
+  }
+
+  el.innerHTML = parts.join(' → ');
+  el.title = "Очередь: " + parts.map(p => p.replace(/<[^>]*>/g, '')).join(' → ');
+}
+
+function setTurn(seconds) {
+  if (currentPlayerId === myId) {
+    myTurn = true;
+    revealedThisTurn = 0;
+  } else {
+    myTurn = false;
+  }
+
   if (seconds > 0) startTimer(seconds);
   else stopTimer();
+
+  renderTurnOrder();
   renderCards();
 }
 
-// --- join ---
-
+// --- Join ---
 document.getElementById('join').onclick = () => {
   const name = document.getElementById('name').value.trim();
   const code = document.getElementById('code').value.trim().toUpperCase();
@@ -253,9 +417,7 @@ document.getElementById('join').onclick = () => {
   }
 
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  ws = new WebSocket(
-    `${proto}://${location.host}/ws/player/${code}?name=${encodeURIComponent(name)}`
-  );
+  ws = new WebSocket(`${proto}://${location.host}/ws/player/${code}?name=${encodeURIComponent(name)}`);
 
   ws.onopen = () => log('ws открыт');
 
@@ -274,14 +436,19 @@ document.getElementById('join').onclick = () => {
       joinScreen.classList.add('hidden');
       welcomeScreen.classList.remove('hidden');
 
+    } else if (t === 'players_update') {
+      for (const p of d) playerNames[p.id] = p.name;
+      renderTurnOrder();
+
+    } else if (t === 'catastrophe') {
+      document.getElementById('catastrophe-title').textContent = d.title;
+      document.getElementById('catastrophe-desc').textContent = d.description;
+      document.getElementById('catastrophe-capacity').textContent = `Выживет: ${d.capacity} из ${d.players_count}`;
+
     } else if (t === 'your_cards') {
       myCards = d.cards || [];
-      document.getElementById('player-gender').textContent =
-        d.gender === 'male' ? 'мужской' :
-        d.gender === 'female' ? 'женский' : 'нейтральный';
       welcomeScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
-      setTurnBanner('Ждём начала раунда раскрытия…', false);
       renderCards();
 
     } else if (t === 'game_started') {
@@ -289,75 +456,50 @@ document.getElementById('join').onclick = () => {
 
     } else if (t === 'reveal_started') {
       currentLimit = d.reveal_limit;
-      // сбрасываем локальный счётчик «в этом ходе» — начинается новый круг
       revealedThisTurn = 0;
-      renderCards();
-      if (d.current_player_id === myId) {
-        showMyTurn(d.deadline_in);
-      } else {
-        showWaiting(d.current_player_id, d.deadline_in);
-      }
+      currentOrder = d.order || [];
+      currentPlayerId = d.current_player_id;
+      setTurn(d.deadline_in);
 
     } else if (t === 'reveal_turn') {
-      revealedThisTurn = 0;
-      if (d.current_player_id === myId) {
-        showMyTurn(d.deadline_in);
-      } else {
-        showWaiting(d.current_player_id, d.deadline_in);
-      }
+      currentPlayerId = d.current_player_id;
+      setTurn(d.deadline_in);
 
     } else if (t === 'reveal_ack') {
-      // сервер подтвердил раскрытие — помечаем карты
       for (const id of d.revealed || []) {
         revealedIds.add(id);
         revealedThisTurn += 1;
       }
-      // ВАЖНО: не уходим с экрана «мой ход» — игрок ещё говорит,
-      // таймер продолжает идти. Ход перейдёт по reveal_turn/timeout.
       renderCards();
-      if (revealedThisTurn >= currentLimit) {
-        document.getElementById('turn-hint').textContent =
-          'Лимит раскрытий исчерпан. Расскажи о себе — таймер идёт.';
-      }
-
-    } else if (t === 'cards_revealed') {
-      // кто-то (возможно, я) раскрыл — логируем
-      log(`раскрыл ${d.player_id}: ${(d.cards || []).length} карт`);
 
     } else if (t === 'reveal_timeout') {
+      if (d.next_player_id) {
+        currentPlayerId = d.next_player_id;
+        renderTurnOrder();
+      }
       if (d.player_id === myId) {
-        // время вышло — сервер мог сам добрать карты за меня
         for (const id of d.revealed || []) revealedIds.add(id);
         myTurn = false;
         stopTimer();
-        setTurnBanner('Время вышло. Ждём следующего игрока…', false);
-        document.getElementById('turn-hint').classList.add('hidden');
         renderCards();
       }
 
     } else if (t === 'reveal_round_finished') {
-      log(`Круг ${d.round_number} завершён`);
       myTurn = false;
       stopTimer();
-      setTurnBanner('Круг завершён. Ждём следующий…', false);
-      document.getElementById('turn-hint').classList.add('hidden');
+      currentPlayerId = null;
+      renderTurnOrder();
       renderCards();
 
     } else if (t === 'phase_changed') {
       myTurn = false;
       stopTimer();
-      setTurnBanner('Фаза: ' + d.phase, false);
-      document.getElementById('turn-hint').classList.add('hidden');
+      currentPlayerId = null;
+      renderTurnOrder();
       renderCards();
 
     } else if (t === 'error') {
-      const r = d.reason;
-      if (r === 'not_your_turn') log('не твой ход');
-      else if (r === 'wrong_phase') log('сейчас не фаза раскрытия');
-      else log('error: ' + r);
-
-    } else if (t === 'pong') {
-      // ok
+      log('error: ' + d.reason);
     }
   };
 
@@ -366,7 +508,7 @@ document.getElementById('join').onclick = () => {
     stopTimer();
     if (e.code === 4001) document.getElementById('error').textContent = 'Пустое имя';
     if (e.code === 4002) document.getElementById('error').textContent = 'Имя занято';
-    if (e.code === 4003) document.getElementById('error').textContent = 'Лобби недоступно (полное / игра началась / нет хоста)';
+    if (e.code === 4003) document.getElementById('error').textContent = 'Лобби недоступно';
     if (e.code === 4004) document.getElementById('error').textContent = 'Лобби не найдено';
     if (e.code === 4005) document.getElementById('error').textContent = 'Слишком длинное имя';
   };
