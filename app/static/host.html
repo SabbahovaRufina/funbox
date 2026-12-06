@@ -4,77 +4,342 @@
 <meta charset="utf-8">
 <title>Host — Jackbox Lite</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; }
-  h1 { margin-bottom: 8px; }
-  .code { font-size: 28px; font-weight: bold; letter-spacing: 4px; color: #2b6cb0; }
-  button { padding: 8px 16px; font-size: 16px; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  ul { list-style: none; padding: 0; }
-  li { padding: 6px 0; border-bottom: 1px solid #eee; }
-  .muted { color: #888; font-size: 14px; }
-  #log { color: #666; font-size: 12px; background: #fafafa; padding: 8px; max-height: 160px; overflow: auto; }
-  .status { font-size: 14px; color: #444; }
+  :root {
+    --graphite: #2d3136;
+    --graphite-light: #4a5057;
+    --rose: #7a1e2e;
+    --rose-light: #f5e6e9;
+    --rose-dark: #5a1521;
+    --white-glass: rgba(255, 255, 255, 0.92);
+  }
+
+  body {
+    font-family: system-ui, sans-serif;
+    font-size: 24px;              /* базовая 1.5× от 16px */
+    max-width: 1200px;            /* шире — чтобы 3 колонки не теснились */
+    margin: 0 auto;
+    padding: 0;
+
+    background-image: url('/static/crow.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-color: var(--graphite);
+
+    min-height: 100vh;
+    color: var(--graphite);
+  }
+
+  .hidden { display: none !important; }
+
+  /* --- Общие панели --- */
+  #pre-lobby, #lobby, #phase-box {
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 28px;
+    margin: 28px auto;
+    max-width: 90%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+  #pre-lobby { text-align: center; }
+
+  h1 {
+    margin: 0 0 18px 0;
+    color: var(--graphite);
+    font-size: 36px;
+  }
+
+  .code {
+    font-size: 42px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    color: var(--rose);
+  }
+
+  .status { font-size: 21px; color: var(--graphite-light); margin: 8px 0; }
   .status.ok { color: #2f855a; }
   .status.bad { color: #c53030; }
-  .hint { font-size: 14px; color: #d97706; margin-left: 12px; }
-  .card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin: 6px 0; }
-  .hidden { display: none; }
-  .catastrophe { background: #fff5f5; border-color: #fc8181; }
-  .reveal-panel { border: 1px solid #cbd5e0; border-radius: 10px; padding: 16px; margin: 16px 0; background: #f7fafc; }
-  .timer { font-size: 22px; font-weight: bold; color: #2b6cb0; }
-  .timer.low { color: #c53030; }
-  .player-revealed { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin: 8px 0; background: #fff; }
-  .player-revealed h4 { margin: 0 0 6px 0; font-size: 15px; }
-  .card-line { font-size: 13px; padding: 2px 0; }
-  .card-line b { text-transform: capitalize; }
-  .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #edf2f7; color: #4a5568; margin-left: 6px; }
-  .badge.auto { background: #fefcbf; color: #975a16; }
-  .current-turn { font-size: 16px; margin: 6px 0; }
+
+  /* --- Кнопки --- */
+  button {
+    padding: 14px 26px;
+    font-size: 22px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--graphite-light);
+    background: #fff;
+    color: var(--graphite);
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+  button:hover:not(:disabled):not(.active) {
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.active {
+    background: var(--rose);
+    color: #fff;
+    border-color: var(--rose);
+  }
+
+  button#create, button#start {
+    background: var(--rose);
+    color: #fff;
+    border: none;
+    width: 100%;
+    margin-top: 12px;
+  }
+  button#create:hover:not(:disabled),
+  button#start:hover:not(:disabled) {
+    background: var(--rose-dark);
+    color: #fff;
+  }
+
+  #start-hint {
+    display: block;
+    margin-top: 12px;
+    font-size: 19px;
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  /* --- Список игроков в лобби --- */
+  ul#players { list-style: none; padding: 0; margin: 14px 0; }
+  ul#players li {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 22px;
+    font-weight: 500;
+  }
+  ul#players li.muted { color: var(--graphite-light); font-style: italic; }
+
+  /* --- Верхнее меню --- */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .top-bar button {
+    padding: 9px 20px;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .timer {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--graphite);
+    margin-left: 10px;
+    white-space: nowrap;
+  }
+  .timer.low { color: #d9534f; }
+
+  .turn-order {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--graphite-light);
+    flex: 1;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .turn-order .current { color: var(--rose); }
+
+  /* --- Контент вкладок --- */
+  .tab-content { padding: 20px; }
+
+  /* --- Карточка катастрофы --- */
+  .catastrophe-box {
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--rose);
+    border-radius: 12px;
+    padding: 26px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .catastrophe-box h3 {
+    margin: 0 0 16px 0;
+    color: var(--rose);
+    font-size: 30px;
+    font-weight: 800;
+    border-bottom: 1px solid var(--rose-light);
+    padding-bottom: 12px;
+  }
+  .catastrophe-box p {
+    margin: 0 0 20px 0;
+    line-height: 1.5;
+    color: var(--graphite);
+    font-size: 22px;
+  }
+  .catastrophe-capacity {
+    display: inline-block;
+    background: var(--rose-light);
+    color: var(--graphite);
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 21px;
+    font-weight: 700;
+    border: 1px solid var(--rose);
+  }
+
+  /* --- Кандидаты: сетка по 3 в ряд --- */
+  #candidates-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 960px) {
+    #candidates-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    #candidates-list { grid-template-columns: 1fr; }
+  }
+
+  .candidate {
+    background: var(--white-glass);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(0,0,0,0.05);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    min-width: 0;
+  }
+
+  .candidate h4 {
+    margin: 0 0 10px 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--rose);
+    border-bottom: 1px solid var(--rose-light);
+    padding-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .candidate .empty {
+    color: var(--graphite-light);
+    font-size: 19px;
+    font-style: italic;
+  }
+
+  /* --- Контейнер пилюль: поток как текст --- */
+  .cards-flow {
+    line-height: 2;
+    font-size: 18px;
+  }
+
+  /* --- Пилюли --- */
+  .card-pill {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 3px 6px 3px 0;
+    max-width: 100%;
+    word-break: break-word;
+    line-height: 1.35;
+    vertical-align: middle;
+  }
+
+  .card-pill.profession { background: #7a1e2e; }
+  .card-pill.health     { background: #22543d; }
+  .card-pill.bio        { background: #2c5282; }
+  .card-pill.hobby      { background: #b7791f; }
+  .card-pill.phobia     { background: #553c9a; }
+  .card-pill.baggage    { background: #c05621; }
+  .card-pill.fact       { background: #3182ce; }
+  .card-pill.special    { background: #4a5568; }
+  .card-pill.secret     { background: #4a5568; }
+
+  .card-pill .badge.auto {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.5);
+    padding: 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: 1px;
+  }
+
+  /* --- Лог --- */
+  #log {
+    color: rgba(255,255,255,0.65);
+    font-size: 16px;
+    max-height: 160px;
+    overflow: auto;
+    margin: 24px 16px;
+    padding-bottom: 28px;
+  }
 </style>
 </head>
 <body>
 
-<h1>Хост</h1>
-
+<!-- Pre-lobby: создание лобби -->
 <div id="pre-lobby">
+  <h1>Хост</h1>
   <button id="create">Создать лобби</button>
 </div>
 
+<!-- Lobby: код, игроки, старт -->
 <div id="lobby" class="hidden">
-  <p>Код лобби: <span class="code" id="code">—</span></p>
+  <h1>Хост</h1>
+  <p>Код лобби: <span id="code" class="code">—</span></p>
   <p class="status" id="ws-status">Соединение: —</p>
 
-  <h3>Игроки (<span id="count">0</span>)</h3>
+  <h3 style="font-size:26px;">Игроки (<span id="count">0</span>)</h3>
   <ul id="players"></ul>
 
-  <div>
-    <button id="start" disabled>Начать игру</button>
-    <span id="start-hint" class="hint"></span>
-  </div>
+  <button id="start" disabled>Начать игру</button>
+  <span id="start-hint"></span>
 </div>
 
-<!-- Катастрофа -->
-<div id="catastrophe-box" class="hidden">
-  <h2>Катастрофа</h2>
-  <div id="catastrophe" class="card catastrophe"></div>
-</div>
-
-<!-- Reveal -->
-<div id="reveal-box" class="hidden">
-  <h2>Раскрытие карт — круг <span id="round-number">1</span></h2>
-  <p class="muted">Лимит карт за ход: <span id="reveal-limit">3</span></p>
-  <div class="current-turn">
-    Сейчас ходит: <b id="current-player">—</b>
+<!-- Game screen: вкладки + таймер + очередь -->
+<div id="game-screen" class="hidden">
+  <div class="top-bar">
+    <button id="btn-catastrophe" class="active">Катастрофа</button>
+    <button id="btn-candidates">Кандидаты</button>
     <span class="timer" id="timer">—</span>
+    <div class="turn-order" id="turn-order" title="Очередь хода">—</div>
   </div>
-  <div id="revealed-list" class="reveal-panel">
-    <p class="muted" id="revealed-empty">Пока никто ничего не раскрыл…</p>
+
+  <!-- Вкладка: Катастрофа -->
+  <div id="tab-catastrophe" class="tab-content">
+    <div class="catastrophe-box">
+      <h3 id="catastrophe-title">—</h3>
+      <p id="catastrophe-desc">—</p>
+      <div class="catastrophe-capacity" id="catastrophe-capacity"></div>
+    </div>
+  </div>
+
+  <!-- Вкладка: Кандидаты -->
+  <div id="tab-candidates" class="tab-content hidden">
+    <div id="candidates-list">
+      <p class="candidate empty" id="candidates-empty">Пока никого…</p>
+    </div>
   </div>
 </div>
 
 <!-- Фаза -->
 <div id="phase-box" class="hidden">
-  <h2>Фаза: <span id="phase-name">—</span></h2>
+  <h2 style="margin:0; font-size:32px;">Фаза: <span id="phase-name">—</span></h2>
 </div>
 
 <pre id="log"></pre>
@@ -85,25 +350,22 @@ const MIN_PLAYERS = 6;
 let ws = null;
 let currentCode = null;
 
-// состояние reveal
-const playerNames = {};      // player_id -> name
-const revealedCards = {};    // player_id -> [{id, field, title, description}]
+const playerNames = {};
+const revealedCards = {};
+let currentOrder = [];
+let currentPlayerId = null;
+
 let timerInterval = null;
+let deadlineLocal = 0;
 
 const $ = (id) => document.getElementById(id);
 const log = (s) => { $('log').textContent += s + '\n'; $('log').scrollTop = $('log').scrollHeight; };
 
-const FIELD_TITLES = {
-  profession: 'Профессия',
-  bio: 'Биография',
-  health: 'Здоровье',
-  hobby: 'Хобби',
-  phobia: 'Фобия',
-  baggage: 'Багаж',
-  fact: 'Факт',
-  special: 'Особое условие',
-  secret: 'Секрет',
-};
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
 
 function setStatus(text, cls) {
   const el = $('ws-status');
@@ -111,13 +373,67 @@ function setStatus(text, cls) {
   el.className = 'status ' + (cls || '');
 }
 
+$('btn-catastrophe').onclick = () => {
+  $('btn-catastrophe').classList.add('active');
+  $('btn-candidates').classList.remove('active');
+  $('tab-catastrophe').classList.remove('hidden');
+  $('tab-candidates').classList.add('hidden');
+};
+$('btn-candidates').onclick = () => {
+  $('btn-candidates').classList.add('active');
+  $('btn-catastrophe').classList.remove('active');
+  $('tab-candidates').classList.remove('hidden');
+  $('tab-catastrophe').classList.add('hidden');
+};
+
+function startTimer(remainingSec) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  deadlineLocal = performance.now() + Math.max(0, remainingSec) * 1000;
+  renderTick();
+  timerInterval = setInterval(renderTick, 200);
+}
+
+function renderTick() {
+  const el = $('timer');
+  if (!el) return;
+  const ms = deadlineLocal - performance.now();
+  const left = Math.max(0, Math.ceil(ms / 1000));
+  el.textContent = `${left}с`;
+  el.classList.toggle('low', left <= 10);
+  if (ms <= 0 && timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  const el = $('timer');
+  if (el) el.textContent = '—';
+  deadlineLocal = 0;
+}
+
+function reanchorTimer(remainingSec) {
+  if (typeof remainingSec !== 'number') return;
+  deadlineLocal = performance.now() + Math.max(0, remainingSec) * 1000;
+  renderTick();
+  if (!timerInterval) timerInterval = setInterval(renderTick, 200);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && deadlineLocal) renderTick();
+});
+window.addEventListener('focus', () => {
+  if (deadlineLocal) renderTick();
+});
+
 function renderPlayers(players) {
+  for (const k of Object.keys(playerNames)) delete playerNames[k];
+  for (const p of players) playerNames[p.id] = p.name;
+
   const ul = $('players');
   ul.innerHTML = '';
   $('count').textContent = players.length;
-
-  // обновляем имена
-  for (const p of players) playerNames[p.id] = p.name;
 
   if (players.length === 0) {
     const li = document.createElement('li');
@@ -142,78 +458,53 @@ function renderPlayers(players) {
     startBtn.disabled = false;
     hint.textContent = '';
   }
+
+  currentOrder = currentOrder.filter(pid => playerNames[pid]);
+
+  renderCandidates();
+  renderTurnOrder();
 }
 
 function renderCatastrophe(data) {
-  $('catastrophe-box').classList.remove('hidden');
-  $('catastrophe').innerHTML =
-    `<h3>${escapeHtml(data.title)}</h3>` +
-    `<p>${escapeHtml(data.description)}</p>` +
-    `<p class="muted">Мест в бункере: ${data.capacity} из ${data.players_count}</p>`;
+  $('catastrophe-title').textContent = data.title || '—';
+  $('catastrophe-desc').textContent = data.description || '';
+  $('catastrophe-capacity').textContent =
+    data.capacity != null
+      ? `Выживет: ${data.capacity} из ${data.players_count}`
+      : '';
 }
 
-function escapeHtml(s) {
-  return String(s ?? '')
-    .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-}
+function renderCandidates() {
+  const box = $('candidates-list');
+  const ids = Object.keys(playerNames);
 
-// --- таймер ---
-
-function startTimer(seconds) {
-  stopTimer();
-  let left = Math.max(0, Math.floor(seconds));
-  $('timer').textContent = `${left} с`;
-  $('timer').classList.toggle('low', left <= 10);
-
-  timerInterval = setInterval(() => {
-    left -= 1;
-    if (left <= 0) {
-      $('timer').textContent = '0 с';
-      $('timer').classList.add('low');
-      stopTimer();
-      return;
-    }
-    $('timer').textContent = `${left} с`;
-    $('timer').classList.toggle('low', left <= 10);
-  }, 1000);
-}
-
-function stopTimer() {
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-}
-
-// --- reveal ---
-
-function showRevealBox() {
-  $('reveal-box').classList.remove('hidden');
-}
-
-function setCurrentPlayer(playerId) {
-  if (!playerId) { $('current-player').textContent = '—'; return; }
-  $('current-player').textContent = playerNames[playerId] || playerId;
-}
-
-function renderRevealedList() {
-  const box = $('revealed-list');
-  const any = Object.keys(revealedCards).some(pid => revealedCards[pid].length > 0);
-  if (!any) {
-    box.innerHTML = '<p class="muted" id="revealed-empty">Пока никто ничего не раскрыл…</p>';
+  if (ids.length === 0) {
+    box.innerHTML = '<p class="candidate empty">Пока никого…</p>';
     return;
   }
+
   box.innerHTML = '';
-  for (const pid of Object.keys(revealedCards)) {
-    const cards = revealedCards[pid];
-    if (!cards.length) continue;
-    const div = document.createElement('div');
-    div.className = 'player-revealed';
+  for (const pid of ids) {
     const name = playerNames[pid] || pid;
-    let inner = `<h4>${escapeHtml(name)}</h4>`;
-    for (const c of cards) {
-      const fieldTitle = FIELD_TITLES[c.field] || c.field;
-      const autoBadge = c.auto ? '<span class="badge auto">авто</span>' : '';
-      inner += `<div class="card-line"><b>${escapeHtml(fieldTitle)}</b>: ${escapeHtml(c.title)}${autoBadge}</div>`;
+    const cards = revealedCards[pid] || [];
+
+    const div = document.createElement('div');
+    div.className = 'candidate';
+
+    let inner = `<h4 title="${escapeHtml(name)}">${escapeHtml(name)}</h4>`;
+
+    if (cards.length === 0) {
+      inner += `<div class="empty">Пока ничего не раскрыл</div>`;
+    } else {
+      inner += `<div class="cards-flow">`;
+      for (const c of cards) {
+        const fieldClass = c.field || 'secret';
+        const autoBadge = c.auto ? '<span class="badge auto">авто</span>' : '';
+        inner += `<span class="card-pill ${fieldClass}">${escapeHtml(c.title)}${autoBadge}</span>`;
+      }
+      inner += `</div>`;
     }
+
     div.innerHTML = inner;
     box.appendChild(div);
   }
@@ -224,10 +515,38 @@ function addRevealedCards(playerId, cards, auto) {
   for (const c of cards) {
     revealedCards[playerId].push({ ...c, auto: !!auto });
   }
-  renderRevealedList();
+  renderCandidates();
 }
 
-// --- ws ---
+function setCurrentPlayer(playerId) {
+  currentPlayerId = playerId;
+  renderTurnOrder();
+}
+
+function renderTurnOrder() {
+  const el = $('turn-order');
+
+  if (!currentOrder.length || !currentPlayerId) {
+    el.textContent = '—';
+    return;
+  }
+
+  let idx = currentOrder.indexOf(currentPlayerId);
+  if (idx === -1) idx = 0;
+
+  const parts = [];
+  for (let i = 0; i < 3; i++) {
+    if (idx + i < currentOrder.length) {
+      const pid = currentOrder[idx + i];
+      const name = playerNames[pid] || 'Игрок';
+      const cls = (i === 0) ? 'current' : '';
+      parts.push(`<span class="${cls}">${escapeHtml(name)}</span>`);
+    }
+  }
+
+  el.innerHTML = parts.join(' → ');
+  el.title = 'Очередь: ' + parts.map(p => p.replace(/<[^>]*>/g, '')).join(' → ');
+}
 
 function connectHost(code) {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -253,30 +572,39 @@ function connectHost(code) {
     } else if (t === 'game_started') {
       $('start').disabled = true;
       $('start-hint').textContent = '';
+      $('lobby').classList.add('hidden');
+      $('game-screen').classList.remove('hidden');
       setStatus('игра началась', 'ok');
     } else if (t === 'reveal_started') {
-      showRevealBox();
-      $('round-number').textContent = d.round_number;
-      $('reveal-limit').textContent = d.reveal_limit;
+      currentOrder = d.order || [];
       setCurrentPlayer(d.current_player_id);
       startTimer(d.deadline_in);
     } else if (t === 'reveal_turn') {
-      showRevealBox();
       setCurrentPlayer(d.current_player_id);
       startTimer(d.deadline_in);
     } else if (t === 'cards_revealed') {
       addRevealedCards(d.player_id, d.cards || [], false);
     } else if (t === 'reveal_timeout') {
       addRevealedCards(d.player_id, d.revealed || [], true);
-      // если ход перешёл — бэкенд пришлёт reveal_turn отдельно, но на случай нет:
       if (d.next_player_id) setCurrentPlayer(d.next_player_id);
+    } else if (t === 'reveal_tick') {
+      if (d.current_player_id && d.current_player_id !== currentPlayerId) {
+        setCurrentPlayer(d.current_player_id);
+      }
+      if (typeof d.remaining === 'number') reanchorTimer(d.remaining);
     } else if (t === 'reveal_round_finished') {
       stopTimer();
+      currentOrder = [];
+      currentPlayerId = null;
+      renderTurnOrder();
       log(`Круг ${d.round_number} завершён`);
     } else if (t === 'phase_changed') {
       $('phase-box').classList.remove('hidden');
       $('phase-name').textContent = d.phase;
       stopTimer();
+      currentOrder = [];
+      currentPlayerId = null;
+      renderTurnOrder();
     } else if (t === 'error') {
       if (d.reason === 'not_enough_players') {
         alert(`Недостаточно игроков: нужно минимум ${d.need}, сейчас ${d.have}`);
@@ -298,6 +626,7 @@ function connectHost(code) {
     stopTimer();
 
     if (e.code === 4004) {
+      localStorage.removeItem('jackbox:host_code');   // ─── новое ───
       $('start').disabled = true;
       log('Лобби не найдено на сервере.');
       return;
@@ -322,6 +651,7 @@ $('create').onclick = async () => {
     const { code } = await r.json();
 
     currentCode = code;
+    localStorage.setItem('jackbox:host_code', code);   // ─── новое ───
     $('code').textContent = code;
     $('pre-lobby').classList.add('hidden');
     $('lobby').classList.remove('hidden');
@@ -343,7 +673,16 @@ $('start').onclick = () => {
   $('start').disabled = true;
   log('→ start_game');
 };
+
+(function tryRestoreHost() {
+  const code = localStorage.getItem('jackbox:host_code');
+  if (!code) return;
+  currentCode = code;
+  $('code').textContent = code;
+  $('pre-lobby').classList.add('hidden');
+  $('lobby').classList.remove('hidden');
+  connectHost(code);
+})();
 </script>
 </body>
 </html>
-

@@ -7,8 +7,9 @@
   :root {
     --graphite: #2d3136;
     --graphite-light: #4a5057;
-    --rose: #c9929b;
-    --rose-light: #fcf6f7;
+    --rose: #7a1e2e;            /* глубокий бордовый */
+    --rose-light: #f5e6e9;      /* светлый бордовый фон */
+    --rose-dark: #5a1521;       /* тёмный бордовый для hover */
     --white-glass: rgba(255, 255, 255, 0.92);
   }
 
@@ -18,7 +19,7 @@
     margin: 0 auto;
     padding: 0;
 
-    background-image: url('/static/bunker.jpg');
+    background-image: url('/static/crow.jpg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -47,9 +48,9 @@
   button#join {
     padding: 12px 16px; font-size: 16px; cursor: pointer; margin-top: 8px; width: 100%;
     background: var(--rose); color: white; border: none; border-radius: 6px; font-weight: bold;
-    transition: opacity 0.2s;
+    transition: background 0.2s;
   }
-  button#join:hover { opacity: 0.9; }
+  button#join:hover { background: var(--rose-dark); }
 
   /* Верхнее меню */
   .top-bar {
@@ -77,6 +78,11 @@
     cursor: pointer;
     transition: all 0.15s;
     white-space: nowrap;
+  }
+
+  .top-bar button:hover:not(.active) {
+    border-color: var(--rose);
+    color: var(--rose);
   }
 
   .top-bar button.active {
@@ -141,7 +147,7 @@
   }
   .card.clickable:hover {
     background: #fff;
-    box-shadow: 0 4px 8px rgba(201, 146, 155, 0.2);
+    box-shadow: 0 4px 8px rgba(122, 30, 46, 0.25);
   }
   .card.clickable:active { transform: scale(.99); }
 
@@ -256,6 +262,7 @@ let currentLimit = 3;
 let revealedThisTurn = 0;
 let myTurn = false;
 let timerInterval = null;
+let deadlineLocal = 0;   // performance.now() + remaining * 1000
 
 let currentOrder = [];
 let currentPlayerId = null;
@@ -295,32 +302,48 @@ document.getElementById('btn-cards').onclick = () => {
 };
 
 // --- Таймер ---
-function startTimer(seconds) {
-  stopTimer();
+function startTimer(remainingSec) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  deadlineLocal = performance.now() + Math.max(0, remainingSec) * 1000;
+  renderTick();
+  timerInterval = setInterval(renderTick, 200);
+}
+
+function renderTick() {
   const el = document.getElementById('timer');
   if (!el) return;
-
-  let left = Math.max(0, Math.floor(seconds));
+  const ms = deadlineLocal - performance.now();
+  const left = Math.max(0, Math.ceil(ms / 1000));
   el.textContent = `${left}с`;
   el.classList.toggle('low', left <= 10);
-
-  timerInterval = setInterval(() => {
-    left -= 1;
-    if (left <= 0) {
-      el.textContent = '0с';
-      el.classList.add('low');
-      stopTimer();
-      return;
-    }
-    el.textContent = `${left}с`;
-    el.classList.toggle('low', left <= 10);
-  }, 1000);
+  if (ms <= 0 && timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
 }
 
 function stopTimer() {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  document.getElementById('timer').textContent = '—';
+  const el = document.getElementById('timer');
+  if (el) el.textContent = '—';
+  deadlineLocal = 0;
 }
+
+// мягкий ресинк из reveal_tick — без мигания в «—»
+function reanchorTimer(remainingSec) {
+  if (typeof remainingSec !== 'number') return;
+  deadlineLocal = performance.now() + Math.max(0, remainingSec) * 1000;
+  renderTick();
+  if (!timerInterval) timerInterval = setInterval(renderTick, 200);
+}
+
+// пересчёт после возврата во вкладку / фокуса окна
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && deadlineLocal) renderTick();
+});
+window.addEventListener('focus', () => {
+  if (deadlineLocal) renderTick();
+});
 
 // --- Рендер карт ---
 function renderCards() {
@@ -416,8 +439,12 @@ document.getElementById('join').onclick = () => {
     return;
   }
 
+  const savedId = localStorage.getItem('jackbox:player_id:' + code);
+  const qs = new URLSearchParams({ name });
+  if (savedId) qs.set('player_id', savedId);
+
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  ws = new WebSocket(`${proto}://${location.host}/ws/player/${code}?name=${encodeURIComponent(name)}`);
+  ws = new WebSocket(`${proto}://${location.host}/ws/player/${code}?${qs.toString()}`);
 
   ws.onopen = () => log('ws открыт');
 
@@ -435,6 +462,10 @@ document.getElementById('join').onclick = () => {
       document.getElementById('welcome-code').textContent = code;
       joinScreen.classList.add('hidden');
       welcomeScreen.classList.remove('hidden');
+
+      localStorage.setItem('jackbox:code', code);
+      localStorage.setItem('jackbox:name', d.name);
+      localStorage.setItem('jackbox:player_id:' + code, d.player_id);
 
     } else if (t === 'players_update') {
       for (const p of d) playerNames[p.id] = p.name;
@@ -471,6 +502,24 @@ document.getElementById('join').onclick = () => {
         revealedThisTurn += 1;
       }
       renderCards();
+
+    } else if (t === 'cards_revealed') {
+      // после реконнекта сервер шлёт все уже раскрытые карты — отмечаем свои
+      if (d.player_id === myId) {
+        for (const c of (d.cards || [])) revealedIds.add(c.id);
+        renderCards();
+      }
+    } else if (t === 'reveal_tick') {
+      // обновляем «чей ход», только если он реально сменился —
+      // чтобы не сбрасывать revealedThisTurn посреди моего хода
+      if (d.current_player_id && d.current_player_id !== currentPlayerId) {
+        currentPlayerId = d.current_player_id;
+        myTurn = (currentPlayerId === myId);
+        if (myTurn) revealedThisTurn = 0;
+        renderTurnOrder();
+        renderCards();
+      }
+      if (typeof d.remaining === 'number') reanchorTimer(d.remaining);
 
     } else if (t === 'reveal_timeout') {
       if (d.next_player_id) {
@@ -511,10 +560,27 @@ document.getElementById('join').onclick = () => {
     if (e.code === 4003) document.getElementById('error').textContent = 'Лобби недоступно';
     if (e.code === 4004) document.getElementById('error').textContent = 'Лобби не найдено';
     if (e.code === 4005) document.getElementById('error').textContent = 'Слишком длинное имя';
+
+    // ─── новое: если у нас уже был player_id и это не «лобби исчезло» — реконнект ───
+    if (e.code !== 4004 && myId) {
+      setTimeout(() => {
+        log('переподключение…');
+        document.getElementById('join').click();
+      }, 1500);
+    }
   };
 
   ws.onerror = () => log('ws ошибка');
 };
+
+(function tryRestore() {
+  const code = localStorage.getItem('jackbox:code');
+  const name = localStorage.getItem('jackbox:name');
+  if (!code || !name) return;
+  document.getElementById('code').value = code;
+  document.getElementById('name').value = name;
+  document.getElementById('join').click();
+})();
 </script>
 </body>
 </html>

@@ -2,6 +2,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
+import time
 import asyncio
 
 from .lobby import lobby_store
@@ -19,9 +20,17 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 # реестр фоновых задач по коду лобби (чтобы не плодить дубли)
 _reveal_tasks: dict[str, asyncio.Task] = {}
+_reveal_tick_tasks: dict[str, asyncio.Task] = {}
 # локи на игру (по коду лобби) — защита от гонок reveal
 _game_locks: dict[str, asyncio.Lock] = {}
 
+GRACE_SECONDS = 300.0
+
+def _remaining_seconds(game) -> int:
+    r = getattr(game, "reveal_round", None)
+    if not r or r.deadline is None:
+        return 0
+    return max(0, round(r.deadline - time.monotonic()))
 
 def _game_lock(code: str) -> asyncio.Lock:
     """Возвращает asyncio.Lock для указанного лобби, создавая его при первом обращении."""
@@ -60,13 +69,11 @@ async def ws_host(websocket: WebSocket, code: str):
         return
 
     lobby.host_connected = True
+    lobby.host_disconnected_at = None
     await manager.connect_host(code, websocket)
 
-    # сообщаем хосту актуальный список игроков
-    await manager.broadcast_all(code, {
-        "type": "players_update",
-        "data": [p.to_dict() for p in lobby.all_players()],
-    })
+    # полный snapshot вместо одиночного players_update
+    await _send_host_snapshot(code)
 
     try:
         while True:
@@ -79,13 +86,8 @@ async def ws_host(websocket: WebSocket, code: str):
         lobby = lobby_store.get(code)
         if lobby:
             lobby.host_connected = False
-        lobby_store.delete_if_empty(code)
-
-        if not lobby_store.get(code):
-            t = _reveal_tasks.pop(code, None)
-            if t and not t.done():
-                t.cancel()
-            _game_locks.pop(code, None)
+            lobby.host_disconnected_at = time.monotonic()
+        asyncio.create_task(_cleanup_lobby_later(code, GRACE_SECONDS))
 
 
 async def handle_host_message(code: str, msg: dict) -> None:
@@ -151,7 +153,8 @@ async def handle_host_message(code: str, msg: dict) -> None:
                 "reveal_limit": rr.reveal_limit,
                 "order": rr.order,
                 "current_player_id": reveal_mod.current_player_id(lobby.game),
-                "deadline_in": rr.duration,
+                # было: "deadline_in": rr.duration,
+                "deadline_in": max(0, round(rr.deadline - time.monotonic())) if rr.deadline else 0,
             },
         })
         _start_reveal_timeout_task(code)
@@ -163,45 +166,46 @@ async def handle_host_message(code: str, msg: dict) -> None:
 # --- WebSocket: игрок ---
 
 @app.websocket("/ws/player/{code}")
-async def ws_player(websocket: WebSocket, code: str, name: str = "Player"):
-    """WebSocket игрока: вход в лобби, приём сообщений, очистка при выходе."""
+async def ws_player(
+    websocket: WebSocket,
+    code: str,
+    name: str = "Player",
+    player_id: str | None = None,
+):
+    """WebSocket игрока: вход в лобби, реконнект по player_id, очистка при выходе."""
     code = code.upper()
     lobby = lobby_store.get(code)
-    name = name.strip()
     if not lobby:
         await websocket.close(code=4004)
         return
 
-    if not name:
-        await websocket.close(code=4001)   # пустое имя
-        return
+    is_reconnect = bool(player_id and player_id in lobby.players)
 
-    if lobby.is_name_too_long(name):
-        await websocket.close(code=4005)  # слишком длинное имя
-        return
+    if is_reconnect:
+        player = lobby.players[player_id]
+        player.connected = True
+        player.disconnected_at = None
+    else:
+        name = name.strip()
+        if not name:
+            await websocket.close(code=4001)
+            return
+        if lobby.is_name_too_long(name):
+            await websocket.close(code=4005)
+            return
+        if lobby.is_name_taken(name):
+            await websocket.close(code=4002)
+            return
+        if not lobby.can_accept_players():
+            await websocket.close(4003)
+            return
+        player = lobby.add_player(name=name)
+        player.connected = True
 
-    if lobby.is_name_taken(name):
-        await websocket.close(code=4002)  # имя занято
-        return
-
-    if not lobby.can_accept_players():
-        await websocket.close(4003)
-        return
-
-    player = lobby.add_player(name=name)
     await manager.connect_player(code, player.id, websocket)
 
-    # игроку — его id
-    await manager.send_to_player(code, player.id, {
-        "type": "welcome",
-        "data": {"player_id": player.id, "name": player.name},
-    })
-
-    # хосту — обновлённый список
-    await manager.broadcast_all(code, {
-        "type": "players_update",
-        "data": [p.to_dict() for p in lobby.all_players()],
-    })
+    # полный snapshot вместо разрозненных welcome/players_update
+    await _send_player_snapshot(code, player.id)
 
     try:
         while True:
@@ -211,20 +215,17 @@ async def ws_player(websocket: WebSocket, code: str, name: str = "Player"):
         pass
     finally:
         manager.disconnect_player(code, player.id)
-        lobby = lobby_store.get(code)          # свежая ссылка
+        lobby = lobby_store.get(code)
         if lobby:
-            lobby.remove_player(player.id)
+            p = lobby.players.get(player.id)
+            if p:
+                p.connected = False
+                p.disconnected_at = time.monotonic()
             await manager.broadcast_all(code, {
                 "type": "players_update",
                 "data": [p.to_dict() for p in lobby.all_players()],
             })
-        lobby_store.delete_if_empty(code)
-
-        if not lobby_store.get(code):
-            t = _reveal_tasks.pop(code, None)
-            if t and not t.done():
-                t.cancel()
-            _game_locks.pop(code, None)
+        asyncio.create_task(_cleanup_player_later(code, player.id, GRACE_SECONDS))
 
 
 async def handle_player_message(code: str, player_id: str, msg: dict) -> None:
@@ -296,16 +297,20 @@ def _start_reveal_timeout_task(code: str) -> None:
 
     async def on_event(c: str, evt: dict) -> None:
         await manager.broadcast_all(c, evt)
-        # если ход перешёл — сообщим всем, чей ход
         if "next_player_id" in evt["data"] and evt["data"]["next_player_id"]:
             lobby = lobby_store.get(c)
             if lobby and lobby.game:
+                r = lobby.game.reveal_round
+                remaining = (
+                    max(0, round(r.deadline - time.monotonic()))
+                    if (r and r.deadline) else 0
+                )
                 await manager.broadcast_all(c, {
                     "type": "reveal_turn",
                     "data": {
                         "current_player_id": evt["data"]["next_player_id"],
-                        "deadline_in": lobby.game.reveal_round.duration
-                        if lobby.game.reveal_round else 0,
+                        # было: lobby.game.reveal_round.duration
+                        "deadline_in": remaining,
                     },
                 })
 
@@ -319,6 +324,7 @@ def _start_reveal_timeout_task(code: str) -> None:
         )
     )
     _reveal_tasks[code] = task
+    _start_reveal_tick_task(code)
 
 
 
@@ -362,7 +368,8 @@ async def _on_reveal_round_finished(code: str) -> None:
                 "reveal_limit": rr.reveal_limit,
                 "order": rr.order,
                 "current_player_id": reveal_mod.current_player_id(game),
-                "deadline_in": rr.duration,
+                # было: "deadline_in": rr.duration,
+                "deadline_in": max(0, round(rr.deadline - time.monotonic())) if rr.deadline else 0,
             },
         })
         _start_reveal_timeout_task(code)
@@ -372,3 +379,204 @@ async def _on_reveal_round_finished(code: str) -> None:
             "type": "phase_changed", "data": {"phase": "voting"},
         })
 
+def _start_reveal_tick_task(code: str) -> None:
+    """
+    Каждые 2 с рассылает фактический remaining — клиенты по нему ресинкаются.
+    Завершается, когда раунд закрыт (finished / deadline is None).
+    """
+    old = _reveal_tick_tasks.pop(code, None)
+    if old and not old.done():
+        old.cancel()
+
+    async def run():
+        try:
+            while True:
+                await asyncio.sleep(2.0)
+                lobby = lobby_store.get(code)
+                if not lobby or not lobby.game:
+                    return
+                r = lobby.game.reveal_round
+                if not r or r.finished or r.deadline is None:
+                    return
+                remaining = max(0.0, r.deadline - time.monotonic())
+                await manager.broadcast_all(code, {
+                    "type": "reveal_tick",
+                    "data": {
+                        "current_player_id": reveal_mod.current_player_id(lobby.game),
+                        "remaining": remaining,
+                        "round_number": r.round_number,
+                    },
+                })
+        except asyncio.CancelledError:
+            pass
+
+    _reveal_tick_tasks[code] = asyncio.create_task(run())
+
+
+async def _send_host_snapshot(code: str) -> None:
+    """Отправляет хосту полное состояние — для реконнекта после F5."""
+    lobby = lobby_store.get(code)
+    if not lobby:
+        return
+
+    await manager.send_to_host(code, {
+        "type": "players_update",
+        "data": [p.to_dict() for p in lobby.all_players()],
+    })
+
+    g = lobby.game
+    if not g or not lobby.started:
+        return
+
+    await manager.send_to_host(code, {
+        "type": "catastrophe",
+        "data": {
+            "title": g.catastrophe.title,
+            "description": g.catastrophe.description,
+            "capacity": g.capacity,
+            "players_count": lobby.count_players(),
+        },
+    })
+    await manager.send_to_host(code, {"type": "game_started", "data": {}})
+
+    if g.phase == Phase.REVEAL and g.reveal_round and not g.reveal_round.finished:
+        rr = g.reveal_round
+        await manager.send_to_host(code, {
+            "type": "reveal_started",
+            "data": {
+                "round_number": rr.round_number,
+                "reveal_limit": rr.reveal_limit,
+                "order": rr.order,
+                "current_player_id": reveal_mod.current_player_id(g),
+                "deadline_in": _remaining_seconds(g),
+            },
+        })
+    elif g.phase == Phase.VOTING:
+        await manager.send_to_host(code, {
+            "type": "phase_changed", "data": {"phase": "voting"},
+        })
+
+    for pid, ids in g.revealed.items():
+        if not ids:
+            continue
+        await manager.send_to_host(code, {
+            "type": "cards_revealed",
+            "data": {
+                "player_id": pid,
+                "cards": [_card_public(g, pid, cid) for cid in ids],
+            },
+        })
+
+async def _send_player_snapshot(code: str, player_id: str) -> None:
+    """Отправляет игроку полное состояние — для реконнекта после F5."""
+    lobby = lobby_store.get(code)
+    if not lobby:
+        return
+    player = lobby.players.get(player_id)
+    if not player:
+        return
+
+    await manager.send_to_player(code, player_id, {
+        "type": "welcome",
+        "data": {"player_id": player.id, "name": player.name},
+    })
+    await manager.broadcast_all(code, {
+        "type": "players_update",
+        "data": [p.to_dict() for p in lobby.all_players()],
+    })
+
+    g = lobby.game
+    if not g:
+        return
+
+    await manager.send_to_player(code, player_id, {
+        "type": "catastrophe",
+        "data": {
+            "title": g.catastrophe.title,
+            "description": g.catastrophe.description,
+            "capacity": g.capacity,
+            "players_count": lobby.count_players(),
+        },
+    })
+
+    st = g.players.get(player_id)
+    if st:
+        await manager.send_to_player(code, player_id, {
+            "type": "your_cards",
+            "data": {
+                "role_tag": st.role_tag,
+                "gender": st.gender,
+                "cards": [
+                    {"id": c.id, "field": c.field,
+                     "title": c.title, "description": c.description}
+                    for c in st.cards
+                ],
+            },
+        })
+
+    await manager.send_to_player(code, player_id, {"type": "game_started", "data": {}})
+
+    if g.phase == Phase.REVEAL and g.reveal_round and not g.reveal_round.finished:
+        rr = g.reveal_round
+        await manager.send_to_player(code, player_id, {
+            "type": "reveal_started",
+            "data": {
+                "round_number": rr.round_number,
+                "reveal_limit": rr.reveal_limit,
+                "order": rr.order,
+                "current_player_id": reveal_mod.current_player_id(g),
+                "deadline_in": _remaining_seconds(g),
+            },
+        })
+    elif g.phase == Phase.VOTING:
+        await manager.send_to_player(code, player_id, {
+            "type": "phase_changed", "data": {"phase": "voting"},
+        })
+
+    for pid, ids in g.revealed.items():
+        if not ids:
+            continue
+        await manager.send_to_player(code, player_id, {
+            "type": "cards_revealed",
+            "data": {
+                "player_id": pid,
+                "cards": [_card_public(g, pid, cid) for cid in ids],
+            },
+        })
+
+async def _cleanup_player_later(code: str, player_id: str, grace: float) -> None:
+    """Через grace секунд удаляет игрока, если он так и не вернулся."""
+    await asyncio.sleep(grace)
+    lobby = lobby_store.get(code)
+    if not lobby:
+        return
+    p = lobby.players.get(player_id)
+    if p and not p.connected:
+        lobby.remove_player(player_id)
+        await manager.broadcast_all(code, {
+            "type": "players_update",
+            "data": [p.to_dict() for p in lobby.all_players()],
+        })
+    lobby_store.delete_if_empty(code)
+
+async def _cleanup_lobby_later(code: str, grace: float) -> None:
+    """Через grace секунд удаляет лобби, если хост и игроки не вернулись."""
+    await asyncio.sleep(grace)
+    lobby = lobby_store.get(code)
+    if not lobby:
+        return
+    if lobby.host_connected:
+        return
+    if any(p.connected for p in lobby.players.values()):
+        return
+
+    lobby_store.delete_if_empty(code)
+
+    if not lobby_store.get(code):
+        t = _reveal_tasks.pop(code, None)
+        if t and not t.done():
+            t.cancel()
+        t2 = _reveal_tick_tasks.pop(code, None)
+        if t2 and not t2.done():
+            t2.cancel()
+        _game_locks.pop(code, None)

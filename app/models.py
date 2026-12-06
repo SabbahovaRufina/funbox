@@ -20,6 +20,8 @@ class Player:
     """
     id: str
     name: str
+    connected: bool = False
+    disconnected_at: float | None = None
 
     def to_dict(self) -> dict:
         """Сериализует игрока в JSON-совместимый словарь для отправки клиенту."""
@@ -43,19 +45,26 @@ class Lobby:
     """
     code: str
     host_connected: bool = False
-    players: dict[str, Player] = field(default_factory=dict)  # player_id -> Player
+    host_disconnected_at: float | None = None
+    players: dict[str, Player] = field(default_factory=dict)
     started: bool = False
     game: GameSession | None = None
 
+    def get_player(self, player_id: str) -> Player | None:
+        return self.players.get(player_id)
+
     def add_player(self, name: str) -> Player:
         """Создаёт игрока и добавляет его в лобби. Возвращает созданного."""
-        player = Player(id=str(uuid.uuid4()), name=name)
+        player = Player(id=str(uuid.uuid4()), name=name, connected=True)
         self.players[player.id] = player
         return player
 
     def remove_player(self, player_id: str) -> None:
         """Удаляет игрока из лобби по id. Если игрока нет — ничего не делает."""
         self.players.pop(player_id, None)
+        if self.game:
+            self.game.players.pop(player_id, None)
+            self.game.revealed.pop(player_id, None)
 
     def all_players(self) -> list[Player]:
         """Возвращает список всех игроков лобби."""

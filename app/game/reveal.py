@@ -137,7 +137,16 @@ def apply_reveal(
 
     st = game.players.get(player_id)
     if not st:
-        return RevealResult(ok=False, reason="unknown_player")
+        step = advance(game)
+        if step == "finished":
+            return RevealResult(
+                ok=True, revealed=[], auto=True,
+                round_finished=True, next_player_id=None,
+            )
+        return RevealResult(
+            ok=True, revealed=[], auto=True,
+            round_finished=False, next_player_id=current_player_id(game),
+        )
 
     already = revealed_for(game, player_id)
     limit_left = max(0, r.reveal_limit - len(already))
