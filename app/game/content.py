@@ -147,6 +147,7 @@ HEALTH = [
     {"id": "Fever of unknown origin", "title": "Лихорадка неясного генеза", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Deaf-mute", "title": "Глухонемой", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Mild traumatic brain injury", "title": "Легкая черепно-мозговая травма", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Moderate dementia", "title": "Умеренная деменция", "gender": "neutral", "tags": ["neutral"]},
 ]
 
 
