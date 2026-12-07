@@ -219,6 +219,7 @@ HOBBY = [
     {"id": "Production of homemade alcoholic beverages", "title": "Изготовление домашних алкогольных напитков", "gender": "neutral", "tags": ["military", "survival"]},
     {"id": "Hiking", "title": "Походы", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Psychology", "title": "Психология", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Custom candle making", "title": "Изготовление свечей на заказ", "gender": "neutral", "tags": ["neutral"]},
 ]
 
 
