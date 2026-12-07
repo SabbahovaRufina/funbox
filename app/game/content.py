@@ -145,6 +145,8 @@ HEALTH = [
     {"id": "Scurvy", "title": "Цинга", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Lice", "title": "Вши", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Fever of unknown origin", "title": "Лихорадка неясного генеза", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Deaf-mute", "title": "Глухонемой", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Mild traumatic brain injury", "title": "Легкая черепно-мозговая травма", "gender": "neutral", "tags": ["neutral"]},
 ]
 
 
@@ -159,6 +161,7 @@ BIO = [
     {"id": "Male, 34 years old", "title": "Мужчина 34 года", "gender": "male", "tags": ["neutral"]},
     {"id": "Male, 37 years old", "title": "Мужчина 37 лет", "gender": "male", "tags": ["neutral"]},
     {"id": "Male, 40 years old", "title": "Мужчина 40 лет", "gender": "male", "tags": ["neutral"]},
+    {"id": "Male, 40 years old", "title": "Мужчина 43 года", "gender": "male", "tags": ["neutral"]},
     {"id": "Male, 47 years old", "title": "Мужчина 47 лет", "gender": "male", "tags": ["neutral"]},
     {"id": "Male, 54 years old", "title": "Мужчина 54 года", "gender": "male", "tags": ["neutral"]},
     {"id": "Male, 62 years old", "title": "Мужчина 62 года", "gender": "male", "tags": ["neutral"]},
@@ -174,6 +177,7 @@ BIO = [
     {"id": "Female, 34 years old", "title": "Женщина 34 года", "gender": "female", "tags": ["neutral"]},
     {"id": "Female, 37 years old", "title": "Женщина 37 лет", "gender": "female", "tags": ["neutral"]},
     {"id": "Female, 40 years old", "title": "Женщина 40 лет", "gender": "female", "tags": ["neutral"]},
+    {"id": "Female, 40 years old", "title": "Женщина 43 года", "gender": "female", "tags": ["neutral"]},
     {"id": "Female, 47 years old", "title": "Женщина 47 лет", "gender": "female", "tags": ["neutral"]},
     {"id": "Female, 54 years old", "title": "Женщина 54 года", "gender": "female", "tags": ["neutral"]},
     {"id": "Female, 62 years old", "title": "Женщина 62 года", "gender": "female", "tags": ["neutral"]},
