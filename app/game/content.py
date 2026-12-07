@@ -130,13 +130,13 @@ HEALTH = [
     {"id": "Mild depression", "title": "Легкая депрессия", "gender": "neutral", "tags": ["social"]},
     {"id": "Drug addiction (moderate severity)", "title": "Наркомания (средняя степень)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Flatulence", "title": "Метеоризм", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Missing a leg", "title": "Нет ноги", "gender": "neutral", "tags": ["military"]},
+    {"id": "Missing a leg below the knee", "title": "Нет ноги до колена", "gender": "neutral", "tags": ["military"]},
     {"id": "Deafness", "title": "Глухота", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Broken arm", "title": "Сломана рука", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Schizophrenia (remission)", "title": "Шизофрения (ремиссия)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Schizophrenia (acute stage)", "title": "Шизофрения (острая стадия)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Macropenis", "title": "Макропенис", "gender": "male", "tags": ["neutral"]},
-    {"id": "Cough of unknown origin", "title": "Кашель неясного генеза", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Mild cough of unclear origin", "title": "Слабый кашель неясного генеза", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Temporary dehydration", "title": "Временное обезвоживание", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Nicotine dependence (severe)", "title": "Никотиновая зависимость (сильная)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Migraine (moderate severity)", "title": "Мигрень (средняя степень)", "gender": "neutral", "tags": ["neutral"]},
@@ -144,6 +144,7 @@ HEALTH = [
     {"id": "Insomnia (mild)", "title": "Бессоница (слабая степень)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Scurvy", "title": "Цинга", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Lice", "title": "Вши", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Fever of unknown origin", "title": "Лихорадка неясного генеза", "gender": "neutral", "tags": ["neutral"]},
 ]
 
 
