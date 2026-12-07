@@ -134,6 +134,7 @@ HEALTH = [
     {"id": "Deafness", "title": "Глухота", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Broken arm", "title": "Сломана рука", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Schizophrenia (remission)", "title": "Шизофрения (ремиссия)", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Schizophrenia (acute stage)", "title": "Шизофрения (острая стадия)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Macropenis", "title": "Макропенис", "gender": "male", "tags": ["neutral"]},
     {"id": "Frequent bouts of hiccups", "title": "Частые приступы икоты", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Temporary dehydration", "title": "Временное обезвоживание", "gender": "neutral", "tags": ["neutral"]},
@@ -141,7 +142,6 @@ HEALTH = [
     {"id": "Migraine (moderate severity)", "title": "Мигрень (средняя степень)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Anorexia", "title": "Анорексия", "gender": "female", "tags": ["neutral"]},
     {"id": "Insomnia (mild)", "title": "Бессоница (слабая степень)", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Paranoia", "title": "Паранойя", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Scurvy", "title": "Цинга", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Lice", "title": "Вши", "gender": "neutral", "tags": ["neutral"]},
 ]
