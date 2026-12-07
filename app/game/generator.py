@@ -122,8 +122,14 @@ def generate_game(lobby: Lobby) -> GameSession:
     capacity = math.floor(total / 2)
     important_tags = cat.role_tags[:capacity]
     roles_dict = {r["id"]: r for r in ROLES}
+    required_by_id = {r["id"]: r for r in cat.required_roles}
+
     role_pool = [
-        Role(**roles_dict[tag])
+        Role(
+            id=tag,
+            title=roles_dict[tag]["title"],
+            description=required_by_id.get(tag, {}).get("description", ""),
+        )
         for tag in important_tags
         if tag in roles_dict
     ]

@@ -7,9 +7,8 @@ import time
 class Role:
     """Роли в игре"""
     id: str
-    title: str            # "Врач", "Инженер"
-    # description: str      # что делает в бункере
-    # task: str             # задачи роли в игре
+    title: str
+    description: str = ""
 
 
 CARD_FIELDS = ("profession", "bio", "health", "hobby", "phobia", "baggage", "fact", "special")
@@ -35,8 +34,12 @@ class PlayerState:
 
 @dataclass
 class Catastrophe:
-    title: str            # "Ядерная зима"
-    description: str
+    id: str
+    title: str
+    description: str  # только о катастрофе
+    bunker: str  # только о бункере
+    required_roles: list[dict]  # [{"id": ..., "description": ...}]
+    goals: str  # только общие цели
     role_tags: list[str]
 
 

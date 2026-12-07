@@ -184,6 +184,27 @@
     font-size: 15px;
   }
 
+  .cat-section { margin-top: 16px; }
+  .cat-section h4 {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--rose);
+  }
+  .multiline { white-space: pre-line; }
+
+  .roles-list { list-style: none; padding: 0; margin: 0; }
+  .roles-list li {
+    padding: 8px 12px;
+    margin: 6px 0;
+    background: var(--rose-light);
+    border-left: 3px solid var(--rose);
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .roles-list li b { color: var(--rose-dark); }
+
   .catastrophe-capacity {
     display: inline-block;
     background: var(--rose-light);
@@ -233,8 +254,27 @@
   <div id="tab-catastrophe" class="tab-content hidden">
     <div class="catastrophe-box">
       <h3 id="catastrophe-title">Название</h3>
-      <p id="catastrophe-desc">Описание катастрофы...</p>
       <div class="catastrophe-capacity" id="catastrophe-capacity"></div>
+
+      <section class="cat-section">
+        <h4>Что случилось</h4>
+        <p id="catastrophe-desc" class="multiline">—</p>
+      </section>
+
+      <section class="cat-section">
+        <h4>Бункер</h4>
+        <p id="bunker-desc" class="multiline">—</p>
+      </section>
+
+      <section class="cat-section">
+        <h4>Нужные роли</h4>
+        <ul id="required-roles" class="roles-list"></ul>
+      </section>
+
+      <section class="cat-section">
+        <h4>Общие цели команды</h4>
+        <p id="goals-desc" class="multiline">—</p>
+      </section>
     </div>
   </div>
 
@@ -471,11 +511,29 @@ document.getElementById('join').onclick = () => {
       for (const p of d) playerNames[p.id] = p.name;
       renderTurnOrder();
 
-    } else if (t === 'catastrophe') {
-      document.getElementById('catastrophe-title').textContent = d.title;
-      document.getElementById('catastrophe-desc').textContent = d.description;
-      document.getElementById('catastrophe-capacity').textContent = `Выживет: ${d.capacity} из ${d.players_count}`;
+} else if (t === 'catastrophe') {
+    document.getElementById('catastrophe-title').textContent = d.title || '—';
+    document.getElementById('catastrophe-capacity').textContent =
+      d.capacity != null ? `Выживет: ${d.capacity} из ${d.players_count}` : '';
 
+    document.getElementById('catastrophe-desc').textContent = d.description || '—';
+    document.getElementById('bunker-desc').textContent = d.bunker || '—';
+    document.getElementById('goals-desc').textContent = d.goals || '—';
+
+    const ul = document.getElementById('required-roles');
+    ul.innerHTML = '';
+    const roles = Array.isArray(d.required_roles) ? d.required_roles : [];
+    if (roles.length === 0) {
+      ul.innerHTML = '<li>—</li>';
+    } else {
+      for (const r of roles) {
+        const li = document.createElement('li');
+        li.innerHTML =
+                (r.title ? `<b>${escapeHtml(r.title)}</b><br>` : '') +
+                escapeHtml(r.description || '');
+        ul.appendChild(li);
+        }
+      }
     } else if (t === 'your_cards') {
       myCards = d.cards || [];
       welcomeScreen.classList.add('hidden');

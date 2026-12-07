@@ -5,7 +5,7 @@ from .game.models import GameSession
 
 
 MAX_PLAYERS = 12
-MIN_PLAYERS = 6
+MIN_PLAYERS = 3          # было 6
 MAX_NAME_LENGTH = 12
 
 

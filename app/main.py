@@ -118,12 +118,7 @@ async def handle_host_message(code: str, msg: dict) -> None:
         # 1) хосту — катастрофа
         await manager.broadcast_all(code, {
             "type": "catastrophe",
-            "data": {
-                "title": lobby.game.catastrophe.title,
-                "description": lobby.game.catastrophe.description,
-                "capacity": lobby.game.capacity,
-                "players_count": lobby.count_players(),
-            },
+            "data": _catastrophe_payload(lobby.game, lobby),
         })
 
         # 2) каждому игроку — его карты
@@ -430,12 +425,7 @@ async def _send_host_snapshot(code: str) -> None:
 
     await manager.send_to_host(code, {
         "type": "catastrophe",
-        "data": {
-            "title": g.catastrophe.title,
-            "description": g.catastrophe.description,
-            "capacity": g.capacity,
-            "players_count": lobby.count_players(),
-        },
+        "data": _catastrophe_payload(g, lobby),
     })
     await manager.send_to_host(code, {"type": "game_started", "data": {}})
 
@@ -491,12 +481,7 @@ async def _send_player_snapshot(code: str, player_id: str) -> None:
 
     await manager.send_to_player(code, player_id, {
         "type": "catastrophe",
-        "data": {
-            "title": g.catastrophe.title,
-            "description": g.catastrophe.description,
-            "capacity": g.capacity,
-            "players_count": lobby.count_players(),
-        },
+        "data": _catastrophe_payload(g, lobby),
     })
 
     st = g.players.get(player_id)
@@ -580,3 +565,20 @@ async def _cleanup_lobby_later(code: str, grace: float) -> None:
         if t2 and not t2.done():
             t2.cancel()
         _game_locks.pop(code, None)
+
+
+def _catastrophe_payload(game, lobby) -> dict:
+    c = game.catastrophe
+    return {
+        "title": c.title,
+        "description": c.description,   # катастрофа
+        "bunker": c.bunker,             # бункер
+        "required_roles": [             # только роли, попавшие в игру
+            {"id": r.id, "title": r.title, "description": r.description}
+            for r in game.roles
+        ],
+        "goals": c.goals,               # цели команды
+        "capacity": game.capacity,
+        "players_count": lobby.count_players(),
+    }
+

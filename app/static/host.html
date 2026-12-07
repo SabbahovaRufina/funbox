@@ -183,6 +183,26 @@
     color: var(--graphite);
     font-size: 22px;
   }
+  .cat-section { margin-top: 20px; }
+  .cat-section h4 {
+    margin: 0 0 8px 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--rose);
+  }
+  .multiline { white-space: pre-line; }   /* сохраняем \n из контента */
+
+  .roles-list { list-style: none; padding: 0; margin: 0; }
+  .roles-list li {
+    padding: 10px 14px;
+    margin: 8px 0;
+    background: var(--rose-light);
+    border-left: 3px solid var(--rose);
+    border-radius: 6px;
+    font-size: 19px;
+    line-height: 1.45;
+  }
+  .roles-list li b { color: var(--rose-dark); }
   .catastrophe-capacity {
     display: inline-block;
     background: var(--rose-light);
@@ -324,8 +344,27 @@
   <div id="tab-catastrophe" class="tab-content">
     <div class="catastrophe-box">
       <h3 id="catastrophe-title">—</h3>
-      <p id="catastrophe-desc">—</p>
       <div class="catastrophe-capacity" id="catastrophe-capacity"></div>
+
+      <section class="cat-section">
+        <h4>Что случилось</h4>
+        <p id="catastrophe-desc" class="multiline">—</p>
+      </section>
+
+      <section class="cat-section">
+        <h4>Бункер</h4>
+        <p id="bunker-desc" class="multiline">—</p>
+      </section>
+
+      <section class="cat-section">
+        <h4>Нужные роли</h4>
+        <ul id="required-roles" class="roles-list"></ul>
+      </section>
+
+      <section class="cat-section">
+        <h4>Общие цели команды</h4>
+        <p id="goals-desc" class="multiline">—</p>
+      </section>
     </div>
   </div>
 
@@ -345,7 +384,7 @@
 <pre id="log"></pre>
 
 <script>
-const MIN_PLAYERS = 6;
+const MIN_PLAYERS = 3;   // было 6
 
 let ws = null;
 let currentCode = null;
@@ -467,11 +506,29 @@ function renderPlayers(players) {
 
 function renderCatastrophe(data) {
   $('catastrophe-title').textContent = data.title || '—';
-  $('catastrophe-desc').textContent = data.description || '';
   $('catastrophe-capacity').textContent =
     data.capacity != null
       ? `Выживет: ${data.capacity} из ${data.players_count}`
       : '';
+
+  $('catastrophe-desc').textContent = data.description || '—';
+  $('bunker-desc').textContent = data.bunker || '—';
+  $('goals-desc').textContent = data.goals || '—';
+
+  const ul = $('required-roles');
+  ul.innerHTML = '';
+  const roles = Array.isArray(data.required_roles) ? data.required_roles : [];
+  if (roles.length === 0) {
+    ul.innerHTML = '<li class="muted">Роли не заданы</li>';
+    return;
+  }
+  for (const r of roles) {
+    const li = document.createElement('li');
+    li.innerHTML =
+      (r.title ? `<b>${escapeHtml(r.title)}</b><br>` : '') +
+      escapeHtml(r.description || '');
+    ul.appendChild(li);
+  }
 }
 
 function renderCandidates() {
