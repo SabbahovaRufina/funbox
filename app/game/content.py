@@ -124,7 +124,7 @@ HEALTH = [
     {"id": "Severe depression", "title": "Тяжелая депрессия", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Parkinson's disease (early stage)", "title": "Болезнь Паркинсона (ранняя стадия)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Alcoholism (moderate stage)", "title": "Алкоголизм (средняя степень)", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Cirrhosis", "title": "Цирроз печени", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Liver cirrhosis, jaundice", "title": "Цирроз печни, желтуха", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Strabismus", "title": "Косоглазие", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Excessive hairiness", "title": "Повышенная волосатость", "gender": "male", "tags": ["neutral"]},
     {"id": "Mild depression", "title": "Легкая депрессия", "gender": "neutral", "tags": ["social"]},
@@ -137,7 +137,7 @@ HEALTH = [
     {"id": "Schizophrenia (acute stage)", "title": "Шизофрения (острая стадия)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Macropenis", "title": "Макропенис", "gender": "male", "tags": ["neutral"]},
     {"id": "Mild cough of unclear origin", "title": "Слабый кашель неясного генеза", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Temporary dehydration", "title": "Временное обезвоживание", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Temporary dehydration and exhaustion", "title": "Временное обезвоживание и истощение", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Nicotine dependence (severe)", "title": "Никотиновая зависимость (сильная)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Migraine (moderate severity)", "title": "Мигрень (средняя степень)", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Anorexia", "title": "Анорексия", "gender": "female", "tags": ["neutral"]},
@@ -148,6 +148,10 @@ HEALTH = [
     {"id": "Deaf-mute", "title": "Глухонемой", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Mild traumatic brain injury", "title": "Легкая черепно-мозговая травма", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Moderate dementia", "title": "Умеренная деменция", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Dwarfism", "title": "Карликовость", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Stage 1 hemorrhoids", "title": "Геморрой 1 стадии", "gender": "male", "tags": ["neutral"]},
+    {"id": "Mild cystitis", "title": "Легкий цистит", "gender": "female", "tags": ["neutral"]},
+    {"id": "Pneumonia of unknown genesis", "title": "Пневмония неясного генеза", "gender": "female", "tags": ["neutral"]},
 ]
 
 
