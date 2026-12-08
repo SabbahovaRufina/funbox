@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Бункер</title>
+<style>
+  :root {
+    --graphite: #2d3136;
+    --graphite-light: #4a5057;
+    --rose: #7a1e2e;
+    --rose-light: #f5e6e9;
+    --rose-dark: #5a1521;
+    --white-glass: rgba(255,255,255,0.92);
+  }
+
+  body {
+    font-family: system-ui, sans-serif;
+    margin: 0; padding: 0;
+    background-image: url('/static/crow.jpg');
+    background-size: cover; background-position: center; background-attachment: fixed;
+    background-color: var(--graphite);
+    min-height: 100vh; color: var(--graphite);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .landing {
+    background: var(--white-glass); backdrop-filter: blur(10px);
+    border-radius: 16px; padding: 44px;
+    width: 90%; max-width: 680px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  h1 {
+    margin: 0 0 32px; color: var(--rose);
+    font-size: 46px; letter-spacing: 3px; text-align: center;
+  }
+
+  .choices {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+
+  .choice {
+    display: flex; align-items: center; justify-content: center;
+    padding: 22px 20px; border-radius: 10px; box-sizing: border-box;
+    text-decoration: none; cursor: pointer; font: inherit;
+    font-size: 18px; font-weight: 700;
+    transition: all 0.15s; border: 2px solid transparent;
+  }
+  .choice.host { background: var(--rose); color: #fff; }
+  .choice.host:hover:not(:disabled) {
+    background: var(--rose-dark);
+    box-shadow: 0 6px 16px rgba(122,30,46,0.35);
+  }
+  .choice.player { background: #fff; color: var(--rose); border-color: var(--rose); }
+  .choice.player:hover {
+    background: var(--rose); color: #fff;
+  }
+  .choice:disabled { opacity: .6; cursor: wait; }
+
+  .resume {
+    margin-top: 28px; padding-top: 24px;
+    border-top: 1px solid rgba(0,0,0,0.1); text-align: center;
+  }
+  .resume h3 {
+    margin: 0 0 14px; font-size: 12px; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--graphite-light); font-weight: 700;
+  }
+  .resume-btn {
+    display: inline-block; margin: 4px;
+    padding: 9px 16px; border-radius: 8px;
+    background: var(--rose-light); color: var(--rose);
+    text-decoration: none; font-weight: 600; font-size: 14px;
+    border: 1px solid var(--rose); transition: all .15s;
+  }
+  .resume-btn:hover { background: var(--rose); color: #fff; }
+  .resume-btn b { font-weight: 800; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="landing">
+  <h1>БУНКЕР</h1>
+
+  <div class="choices">
+    <button id="btn-create" class="choice host" type="button">Создать лобби</button>
+    <a class="choice player" href="/player">Войти в лобби</a>
+  </div>
+
+  <div id="resume" class="resume hidden">
+    <h3>Продолжить</h3>
+    <div id="resume-buttons"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+$('btn-create').onclick = async function () {
+  this.disabled = true;
+  try {
+    const r = await fetch('/lobby', { method: 'POST' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const { code } = await r.json();
+    localStorage.setItem('jackbox:host_code', code);
+    window.location.href = '/host';
+  } catch (err) {
+    this.disabled = false;
+    alert('Не удалось создать лобби: ' + err.message);
+  }
+};
+
+(function renderResume() {
+  const items = [];
+
+  const hostCode = localStorage.getItem('jackbox:host_code');
+  if (hostCode) {
+    items.push(`<a class="resume-btn" href="/host">Хост · <b>${hostCode}</b></a>`);
+  }
+
+  const pCode = localStorage.getItem('jackbox:code');
+  const pName = localStorage.getItem('jackbox:name');
+  if (pCode && pName) {
+    items.push(`<a class="resume-btn" href="/player">Игрок · <b>${pName}</b> · ${pCode}</a>`);
+  }
+
+  if (items.length) {
+    $('resume-buttons').innerHTML = items.join('');
+    $('resume').classList.remove('hidden');
+  }
+})();
+</script>
+</body>
+</html>

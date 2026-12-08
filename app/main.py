@@ -39,7 +39,15 @@ def _game_lock(code: str) -> asyncio.Lock:
 
 @app.get("/")
 async def root():
-    return {"status": "ok", "docs": "/docs"}
+    return FileResponse(STATIC_DIR / "landing.html")
+
+@app.get("/host")
+async def host_page():
+    return FileResponse(STATIC_DIR / "host.html")
+
+@app.get("/player")
+async def player_page():
+    return FileResponse(STATIC_DIR / "player.html")
 
 
 # --- HTTP ---
@@ -139,20 +147,8 @@ async def handle_host_message(code: str, msg: dict) -> None:
         # 3) всем — сигнал, что игра началась
         await manager.broadcast_all(code, {"type": "game_started", "data": {}})
 
-        # 4) стартуем первый круг reveal
-        rr = reveal_mod.start_reveal_round(lobby.game, duration=60)
-        await manager.broadcast_all(code, {
-            "type": "reveal_started",
-            "data": {
-                "round_number": rr.round_number,
-                "reveal_limit": rr.reveal_limit,
-                "order": rr.order,
-                "current_player_id": reveal_mod.current_player_id(lobby.game),
-                # было: "deadline_in": rr.duration,
-                "deadline_in": max(0, round(rr.deadline - time.monotonic())) if rr.deadline else 0,
-            },
-        })
-        _start_reveal_timeout_task(code)
+        # 4) ждём, пока все игроки изучат карты и нажмут «Готов»
+        await _broadcast_ready_update(code)
 
     elif mtype == "ping":
         await manager.send_to_host(code, {"type": "pong"})
@@ -228,6 +224,23 @@ async def handle_player_message(code: str, player_id: str, msg: dict) -> None:
 
     if mtype == "ping":
         await manager.send_to_player(code, player_id, {"type": "pong"})
+        return
+
+    if mtype == "player_ready":
+        lobby = lobby_store.get(code)
+        if not lobby or not lobby.game:
+            return
+        game = lobby.game
+        if game.phase != Phase.SETUP:
+            return
+        st = game.players.get(player_id)
+        if not st or st.ready:
+            return
+        st.ready = True
+        all_ready = all(s.ready for s in game.players.values())
+        await _broadcast_ready_update(code)
+        if all_ready:
+            await _start_first_reveal(code)
         return
 
     if mtype == "reveal_cards":
@@ -321,6 +334,50 @@ def _start_reveal_timeout_task(code: str) -> None:
     _reveal_tasks[code] = task
     _start_reveal_tick_task(code)
 
+
+def _ready_payload(game) -> dict:
+    ready_ids = [pid for pid, st in game.players.items() if st.ready]
+    return {
+        "ready_ids": ready_ids,
+        "ready_count": len(ready_ids),
+        "total": len(game.players),
+    }
+
+
+async def _broadcast_ready_update(code: str) -> None:
+    lobby = lobby_store.get(code)
+    if not lobby or not lobby.game:
+        return
+    await manager.broadcast_all(code, {
+        "type": "ready_update",
+        "data": _ready_payload(lobby.game),
+    })
+
+
+async def _start_first_reveal(code: str) -> None:
+    """Стартует первый reveal-раунд, только если все игроки готовы."""
+    async with _game_lock(code):
+        lobby = lobby_store.get(code)
+        if not lobby or not lobby.game:
+            return
+        game = lobby.game
+        if game.phase != Phase.SETUP:
+            return
+        if not game.players or not all(s.ready for s in game.players.values()):
+            return
+        rr = reveal_mod.start_reveal_round(game, duration=60)
+        payload = {
+            "type": "reveal_started",
+            "data": {
+                "round_number": rr.round_number,
+                "reveal_limit": rr.reveal_limit,
+                "order": rr.order,
+                "current_player_id": reveal_mod.current_player_id(game),
+                "deadline_in": max(0, round(rr.deadline - time.monotonic())) if rr.deadline else 0,
+            },
+        }
+    await manager.broadcast_all(code, payload)
+    _start_reveal_timeout_task(code)
 
 
 def _card_public(game, player_id: str, card_id: str) -> dict:
@@ -441,10 +498,17 @@ async def _send_host_snapshot(code: str) -> None:
                 "deadline_in": _remaining_seconds(g),
             },
         })
+
     elif g.phase == Phase.VOTING:
         await manager.send_to_host(code, {
             "type": "phase_changed", "data": {"phase": "voting"},
         })
+    elif g.phase == Phase.SETUP:
+        await manager.send_to_host(code, {
+            "type": "ready_update",
+            "data": _ready_payload(g),
+        })
+
 
     for pid, ids in g.revealed.items():
         if not ids:
@@ -513,9 +577,15 @@ async def _send_player_snapshot(code: str, player_id: str) -> None:
                 "deadline_in": _remaining_seconds(g),
             },
         })
+
     elif g.phase == Phase.VOTING:
         await manager.send_to_player(code, player_id, {
             "type": "phase_changed", "data": {"phase": "voting"},
+        })
+    elif g.phase == Phase.SETUP:
+        await manager.send_to_player(code, player_id, {
+            "type": "ready_update",
+            "data": _ready_payload(g),
         })
 
     for pid, ids in g.revealed.items():
@@ -542,6 +612,11 @@ async def _cleanup_player_later(code: str, player_id: str, grace: float) -> None
             "type": "players_update",
             "data": [p.to_dict() for p in lobby.all_players()],
         })
+        g = lobby.game
+        if g and g.phase == Phase.SETUP:
+            await _broadcast_ready_update(code)
+            if g.players and all(s.ready for s in g.players.values()):
+                await _start_first_reveal(code)
     lobby_store.delete_if_empty(code)
 
 async def _cleanup_lobby_later(code: str, grace: float) -> None:

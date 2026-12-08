@@ -214,6 +214,19 @@
     border: 1px solid var(--rose);
   }
 
+  .ready-banner {
+  background: var(--white-glass);
+  backdrop-filter: blur(10px);
+  padding: 14px 20px;
+  margin: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--rose);
+  font-size: 20px;
+  color: var(--rose);
+  text-align: center;
+  font-weight: 600;
+}
+
   /* --- Кандидаты: сетка по 3 в ряд --- */
   #candidates-list {
     display: grid;
@@ -338,6 +351,10 @@
     <button id="btn-candidates">Кандидаты</button>
     <span class="timer" id="timer">—</span>
     <div class="turn-order" id="turn-order" title="Очередь хода">—</div>
+  </div>
+
+  <div id="ready-banner" class="ready-banner hidden">
+    <span id="ready-status-text">0 / 0 готовы</span>
   </div>
 
   <!-- Вкладка: Катастрофа -->
@@ -632,10 +649,7 @@ function connectHost(code) {
       $('lobby').classList.add('hidden');
       $('game-screen').classList.remove('hidden');
       setStatus('игра началась', 'ok');
-    } else if (t === 'reveal_started') {
-      currentOrder = d.order || [];
-      setCurrentPlayer(d.current_player_id);
-      startTimer(d.deadline_in);
+
     } else if (t === 'reveal_turn') {
       setCurrentPlayer(d.current_player_id);
       startTimer(d.deadline_in);
@@ -662,6 +676,20 @@ function connectHost(code) {
       currentOrder = [];
       currentPlayerId = null;
       renderTurnOrder();
+
+    } else if (t === 'ready_update') {
+      $('ready-banner').classList.remove('hidden');
+      const ids = d.ready_ids || [];
+      const names = ids.map(pid => playerNames[pid] || pid);
+      $('ready-status-text').textContent = names.length
+        ? `Готовы: ${names.join(', ')} (${ids.length} / ${d.total})`
+        : `0 / ${d.total} готовы`;
+    } else if (t === 'reveal_started') {
+      $('ready-banner').classList.add('hidden');
+      currentOrder = d.order || [];
+      setCurrentPlayer(d.current_player_id);
+      startTimer(d.deadline_in);
+
     } else if (t === 'error') {
       if (d.reason === 'not_enough_players') {
         alert(`Недостаточно игроков: нужно минимум ${d.need}, сейчас ${d.have}`);
@@ -683,9 +711,9 @@ function connectHost(code) {
     stopTimer();
 
     if (e.code === 4004) {
-      localStorage.removeItem('jackbox:host_code');   // ─── новое ───
-      $('start').disabled = true;
-      log('Лобби не найдено на сервере.');
+      localStorage.removeItem('jackbox:host_code');
+      log('Лобби не найдено — возвращаемся на главную.');
+      window.location.replace('/');
       return;
     }
 
