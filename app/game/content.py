@@ -42,6 +42,7 @@ profession = [
     {"id": "Radio Technician", "title": "Радиотехник", "gender": "neutral", "tags": ["engineering", "scout"]},
     {"id": "Shipbuilder", "title": "Кораблестроитель", "gender": "neutral", "tags": ["engineering"]},
     {"id": "Roboticist", "title": "Робототехник", "gender": "neutral", "tags": ["engineering"]},
+    {"id": "Filtration and Ventilation Engineer", "title": "Инженер по фильтрации и вентиляции", "gender": "neutral", "tags": ["engineering"]},
     {"id": "Surveyor", "title": "Геодезист", "gender": "neutral", "tags": ["engineering"]},
     {"id": "Thermal Power Engineer", "title": "Теплоэнергетик", "gender": "neutral", "tags": ["engineering"]},
     {"id": "Construction Engineer", "title": "Инженер-строитель", "gender": "neutral", "tags": ["engineering", "craft"]},
