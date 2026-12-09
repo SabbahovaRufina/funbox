@@ -365,6 +365,8 @@ async def _start_first_reveal(code: str) -> None:
             return
         if not game.players or not all(s.ready for s in game.players.values()):
             return
+        for st in game.players.values():
+            st.ready = True
         rr = reveal_mod.start_reveal_round(game, duration=60)
         payload = {
             "type": "reveal_started",
