@@ -334,7 +334,7 @@ SECRET = [
 
 SPECIAL = [
     {"id": "Thief", "title": "Вор", "gender": "neutral", "tags": ["neutral"],
-     "description": "Ты забираешь багаж игрока, который еще не раскрыл карту багажа. Твой титул: вор."},
+     "description": "Ты забираешь нераскрытую карту багажа любого игрока. Твой титул: вор."},
     {"id": "Leader", "title": "Лидер", "gender": "neutral", "tags": ["neutral"],
      "description": "Твой голос считается за 2 всегда. Твой титул: лидер."},
     {"id": "Thrifty", "title": "Запасливый", "gender": "neutral", "tags": ["neutral"],
