@@ -228,8 +228,6 @@ HOBBY = [
 PHOBIA = [
     {"id": "Fear of bodies of water", "title": "Боязнь водоемов", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Social phobia", "title": "Социофобия", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Fear of men", "title": "Боязнь мужчин", "gender": "female", "tags": ["neutral"]},
-    {"id": "Fear of women", "title": "Боязнь женщин", "gender": "male", "tags": ["neutral"]},
     {"id": "Claustrophobia", "title": "Клаустрофобия", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Fear of rodents", "title": "Боязнь грызунов", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Fear of blood", "title": "Боязнь крови", "gender": "neutral", "tags": ["neutral"]},
@@ -369,8 +367,14 @@ SPECIAL = [
      "description": "Ты аннулируешь карту фобии у любого игрока. Твой титул: психолог."},
     {"id": "Family Ties", "title": "Семейные узы", "gender": "male", "tags": ["neutral"],
      "description": "Ты женат на рандомном игроке женского пола. Вы не можете голосовать друг против друга. Твой титул: женат. Титул игрока: замужем."},
-    {"id": "Family Ties", "title": "Женоненавистник", "gender": "male", "tags": ["neutral"],
+    {"id": "Misogynist", "title": "Женоненавистник", "gender": "male", "tags": ["neutral"],
      "description": "Ты можешь голосовать только против кандидатов женского пола. Твой титул: женоненавистник."},
+    {"id": "Man-hater", "title": "Мужененавистница", "gender": "female", "tags": ["neutral"],
+     "description": "Ты можешь голосовать только против кандидатов мужского пола. Твой титул: мужененавистница."},
+    {"id": "A weighty argument", "title": "Весомый аргумент", "gender": "neutral", "tags": ["neutral"],
+     "description": "Ты единолично решаешь, кто будет изгнан в первом голосовании на выбывание (эквивалентно 100 голосам). Твой титул: весомый аргумент."},
+    {"id": "A flash of rage", "title": "Пьяный буян", "gender": "neutral", "tags": ["neutral"],
+     "description": "Ты ломаешь руку любому игроку, который проголосовал против тебя. Ты получаешь карту багажа "ящик с водкой". Твой титул: пьяный буян."},
 ]
 
 
