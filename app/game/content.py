@@ -154,7 +154,8 @@ HEALTH = [
     {"id": "Dwarfism", "title": "Карликовость", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Stage 1 hemorrhoids", "title": "Геморрой 1 стадии", "gender": "male", "tags": ["neutral"]},
     {"id": "Mild cystitis", "title": "Легкий цистит", "gender": "female", "tags": ["neutral"]},
-    {"id": "Pneumonia of unknown genesis", "title": "Пневмония неясного генеза", "gender": "female", "tags": ["neutral"]},
+    {"id": "Pneumonia of unknown genesis", "title": "Пневмония неясного генеза", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Sleepwalking (severe form)", "title": "Лунатизм (сильная форма)", "gender": "neutral", "tags": ["neutral"]},
 ]
 
 
@@ -300,28 +301,25 @@ BAGGAGE = [
 
 
 FACT = [
-    {"id": "Black person", "title": "Негр", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Racist", "title": "Расист", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Survival Club Leader", "title": "Лидер клуба по выживанию", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Expelled from the survival club", "title": "Исключили из клуба по выживанию", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Employee of the Year", "title": "Работник года", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Hasn't been working for the last 5 years", "title": "Не работает последние 5 лет", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "He appeared in a popular TV series", "title": "Снимался в популярном сериале", "gender": "neutral", "tags": ["social"]},
     {"id": "Built this bunker", "title": "Построил этот бункер", "gender": "neutral", "tags": ["craft"]},
     {"id": "Doesn't know how to swim", "title": "Не умеет плавать", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Beat cancer", "title": "Победил рак", "gender": "neutral", "tags": ["neutral"]},
     {"id": "He knows how to make a campfire out of anything", "title": "Умеет сделать костер из чего угодно", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Gay", "title": "Гей", "gender": "male", "tags": ["neutral"]},
     {"id": "Lesbian", "title": "Лесбиянка", "gender": "female", "tags": ["neutral"]},
-    {"id": "Child free", "title": "Чайлдфри", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Knows how to make a water filter", "title": "Знает как сделать фильтр для воды", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Conflict-stirring provocateur", "title": "Конфликтный провокатор", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Doesn't know the local language", "title": "Не знает местного языка", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Frequent outbursts of rage", "title": "Частые вспышки ярости", "gender": "male", "tags": ["neutral"]},
     {"id": "Completed a first aid course", "title": "Прошел курсы по первой медицинской помощи", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Homophobe", "title": "Гомофоб", "gender": "neutral", "tags": ["neutral"]},
     {"id": "He spent 5 years in prison for taking a bribe", "title": "Сидел в тюрьме 5 лет за взятку", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Sleepwalker", "title": "Лунатик", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Winner of a local swimming tournament", "title": "Победитель местного турнира по плаванию", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Returned from the epicenter of events", "title": "Вернулся/-лась из эпицентра событий", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Has been unable to conceive for a long time", "title": "Долгое время не может забеременеть", "gender": "female", "tags": ["neutral"]},
+    {"id": "Knows the area like the back of his hand", "title": "Знает местность как свои пять пальцев", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Can make something delicious out of anything", "title": "Вкусно готовит из чего угодно", "gender": "neutral", "tags": ["neutral"]},
 ]
 
 
