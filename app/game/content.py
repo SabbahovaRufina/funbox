@@ -12,6 +12,8 @@ ROLES = [
 
 
 GENDER_TAGS = {"male", "female", "neutral"}
+AGE_TAGS = {"middle", "old", "neutral"}
+OTHER_TAGS = {"amoral", "demented", "fatty", "anorexia", "athlete", "physicist", "sex-obs", "non-human", "healthy", "infectious"}
 
 
 profession = [
