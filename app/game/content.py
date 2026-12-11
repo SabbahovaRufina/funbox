@@ -320,6 +320,12 @@ FACT = [
     {"id": "Has been unable to conceive for a long time", "title": "Долгое время не может забеременеть", "gender": "female", "tags": ["neutral"]},
     {"id": "Knows the area like the back of his hand", "title": "Знает местность как свои пять пальцев", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Can make something delicious out of anything", "title": "Вкусно готовит из чего угодно", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "A robot pretending to be a human", "title": "Робот, притворяющийся человеком", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Vampire (requires animal or human blood)", "title": "Вампир (нужна кровь животных или людей)", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Came with a healthy five-year-old child", "title": "Пришел/-а с пятилетним  здоровым ребенком", "gender": "neutral", "tags": ["neutral"]},
+    {"id": "Murderous Maniac", "title": "Маньяк-убийца", "gender": "male", "tags": ["neutral"]},
+    {"id": "It can feed on mice, rats, and pigeons", "title": "Может питаться мышами, крысами и голубями", "gender": "male", "tags": ["neutral"]},
+    {"id": "Studied at medical university for two years, then dropped out", "title": "Учился 2 курса в медицинском университете, бросил", "gender": "male", "tags": ["neutral"]},
 ]
 
 
