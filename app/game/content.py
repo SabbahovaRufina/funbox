@@ -12,6 +12,7 @@ ROLES = [
 
 GENDER_TAGS = {"male", "female", "neutral"}
 
+===========================================ПРОФЕССИЯ=======================================================
 profession = [
     {"id": "Surgeon",  "title": "Хирург",  "gender": "neutral", "tags": ["medical"]},
     {"id": "Military doctor", "title": "Военный врач", "gender": "neutral", "tags": ["medical", "military"]},
@@ -110,7 +111,7 @@ profession = [
     {"id": "Police officer", "title": "Полицейский", "gender": "neutral", "tags": ["military"]},
 ]
 
-
+===========================================ЗДОРОВЬЕ=======================================================
 HEALTH = [
     {"id": "Obesity class 3", "title": "Ожирение 3 степени", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Impotence", "title": "Импотенция", "gender": "male", "tags": ["neutral"]},
@@ -155,7 +156,7 @@ HEALTH = [
     {"id": "Pneumonia of unknown genesis", "title": "Пневмония неясного генеза", "gender": "female", "tags": ["neutral"]},
 ]
 
-
+===========================================БИОЛОГИЯ=======================================================
 BIO = [
     {"id": "Male, 20 years old", "title": "Мужчина 20 лет", "gender": "male", "tags": ["neutral"]},
     {"id": "Male, 23 years old", "title": "Мужчина 23 года", "gender": "male", "tags": ["neutral"]},
@@ -191,7 +192,7 @@ BIO = [
     {"id": "Female, 88 years old", "title": "Женщина 88 лет", "gender": "female", "tags": ["engineering"]},
 ]
 
-
+===========================================ХОББИ=======================================================
 HOBBY = [
     {"id": "Fishing", "title": "Рыбалка", "gender": "neutral", "tags": ["survival"]},
     {"id": "Mushroom foraging", "title": "Грибничество", "gender": "neutral", "tags": ["survival"]},
@@ -224,7 +225,7 @@ HOBBY = [
     {"id": "Folk medicine", "title": "Народная медицина", "gender": "neutral", "tags": ["neutral"]},
 ]
 
-
+===========================================ФОБИЯ=======================================================
 PHOBIA = [
     {"id": "Fear of bodies of water", "title": "Боязнь водоемов", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Social phobia", "title": "Социофобия", "gender": "neutral", "tags": ["neutral"]},
@@ -250,7 +251,7 @@ PHOBIA = [
     {"id": "Fear of being killed", "title": "Страх быть убитым", "gender": "neutral", "tags": ["neutral"]},
 ]
 
-
+===========================================БАГАЖ=======================================================
 BAGGAGE = [
     {"id": "Medic’s kit", "title": "Аптечка фельдшера", "gender": "neutral", "tags": ["medical", "scout", "military"]},
     {"id": "Candles and matches", "title": "Свечи и спички", "gender": "neutral", "tags": ["magic", "scout"]},
@@ -296,6 +297,7 @@ BAGGAGE = [
     {"id": "A collection of traps and poisons", "title": "Набор капканов и ядов", "gender": "neutral", "tags": ["neutral"]},
 ]
 
+===========================================ФАКТ=======================================================
 FACT = [
     {"id": "Black person", "title": "Негр", "gender": "neutral", "tags": ["neutral"]},
     {"id": "Racist", "title": "Расист", "gender": "neutral", "tags": ["neutral"]},
@@ -321,7 +323,7 @@ FACT = [
     {"id": "Sleepwalker", "title": "Лунатик", "gender": "neutral", "tags": ["neutral"]},
 ]
 
-
+===========================================ТИТУЛ=======================================================
 SPECIAL = [
     {"id": "Thief", "title": "Вор", "gender": "neutral", "tags": ["neutral"],
      "description": "Ты забираешь нераскрытую карту багажа любого игрока. Твой титул: вор."},
