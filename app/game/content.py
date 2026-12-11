@@ -322,16 +322,6 @@ FACT = [
 ]
 
 
-SECRET = [
-    {"id": "Virgin", "title": "Девственник", "gender": "male", "tags": ["engineering"]},
-    {"id": "Vestal", "title": "Девственница", "gender": "female", "tags": ["neutral"]},
-    {"id": "Worked on webcam", "title": "Работала в вебкаме", "gender": "female", "tags": ["neutral"]},
-    {"id": "Wears thongs", "title": "Носит стринги", "gender": "male", "tags": ["neutral"]},
-    {"id": "Killed a person", "title": "Убил человека", "gender": "neutral", "tags": ["neutral"]},
-    {"id": "Returned from the epicenter of the disaster", "title": "Вернулся из эпицентра катастрофы", "gender": "neutral", "tags": ["neutral"]},
-]
-
-
 SPECIAL = [
     {"id": "Thief", "title": "Вор", "gender": "neutral", "tags": ["neutral"],
      "description": "Ты забираешь нераскрытую карту багажа любого игрока. Твой титул: вор."},
