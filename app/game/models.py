@@ -11,7 +11,7 @@ class Role:
     description: str = ""
 
 
-CARD_FIELDS = ("profession", "bio", "health", "hobby", "phobia", "baggage", "fact", "special")
+CARD_FIELDS = ("profession", "bio", "health", "hobby", "psyche", "baggage", "fact", "special")
 
 @dataclass
 class PlayerCard:

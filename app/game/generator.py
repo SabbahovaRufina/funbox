@@ -1,77 +1,154 @@
 import random
 from app.models import Lobby
 from app.game.models import GameSession, Catastrophe, Role, PlayerCard, PlayerState, CARD_FIELDS
-from app.game.content import profession, HEALTH, BIO, HOBBY, PHOBIA, BAGGAGE, FACT, SPECIAL, CATASTROPHES, ROLES
+from app.game.content import PROFESSION, HEALTH, BIO, HOBBY, PHOBIA, BAGGAGE, FACT, SPECIAL, CATASTROPHES, ROLES
 from app.game.models import Phase
 import math
 
 
 FIELD_POOLS = {
-    "profession": profession,
+    "profession": PROFESSION,
     "health": HEALTH,
     "bio": BIO,
     "hobby": HOBBY,
-    "phobia": PHOBIA,
     "baggage": BAGGAGE,
     "fact": FACT,
     "special": SPECIAL,
 }
 
 
-def _pick_card(field: str, role_tag: str, gender: str, used_ids: set[str], rng: random.Random, strict_tag: bool=False):
+def _deps_met(field: str, item: dict, chosen_keys: set[tuple[str, str]]) -> bool:
+    """Все ли required-карты уже есть у игрока."""
+    requires = item.get("requires") or []
+    return all(tuple(req) in chosen_keys for req in requires)
+
+
+def _pick_card(
+    field: str,
+    role_tag: str,
+    gender: str,
+    age: str | None,
+    used_ids: set[str],
+    rng: random.Random,
+    chosen_keys: set[tuple[str, str]] | None = None,
+    strict_tag: bool = False,
+):
     pool = FIELD_POOLS[field]
+    chosen_keys = chosen_keys or set()
 
     if role_tag == "neutral":
         allowed_tags = {"neutral"}
     elif strict_tag:
-        allowed_tags = {role_tag}          # без neutral
+        allowed_tags = {role_tag}
     else:
         allowed_tags = {role_tag, "neutral"}
 
+    def _gender_ok(it): return it["gender"] in (gender, "neutral")
+    def _roles_ok(it):  return bool(set(it.get("roles", ["neutral"])) & allowed_tags)
+    def _age_ok(it):
+        if age is None:
+            return True
+        return bool(set(it.get("age", ["neutral"])) & {age, "neutral"})
+
+    # жёсткий фильтр: гендер + роли + возраст + зависимости + уникальность
     candidates = [
-        item for item in pool
-        if item["gender"] in (gender, "neutral") # совпадение по гендеру или neutral
-        and (set(item["tags"]) & allowed_tags) # совпадение по ролям в allowed_tags
-        and f"{field}:{item['id']}" not in used_ids # уникально среди игроков в лобби
+        it for it in pool
+        if _gender_ok(it)
+        and _roles_ok(it)
+        and _age_ok(it)
+        and _deps_met(field, it, chosen_keys)
+        and f"{field}:{it['id']}" not in used_ids
     ]
 
+    # мягкие фолбэки по убыванию строгости
     if not candidates:
         candidates = [
-            item for item in pool
-            if item["gender"] in (gender, "neutral")
-            and (set(item["tags"]) & allowed_tags)
+            it for it in pool
+            if _gender_ok(it) and _roles_ok(it) and _age_ok(it)
+            and _deps_met(field, it, chosen_keys)
         ]
-
     if not candidates:
         candidates = [
-            item for item in pool
-            if item["gender"] in (gender, "neutral")
+            it for it in pool
+            if _gender_ok(it) and _roles_ok(it) and _age_ok(it)
         ]
+    if not candidates:
+        candidates = [it for it in pool if _gender_ok(it)]
 
     item = rng.choice(candidates)
     used_ids.add(f"{field}:{item['id']}")
     return item
 
 
-def _make_cards(role_tag: str, gender: str, used_ids: set[str], rng: random.Random) -> list[PlayerCard]:
+def _make_cards(
+    role_tag: str,
+    gender: str,
+    used_ids: set[str],
+    rng: random.Random,
+) -> list[PlayerCard]:
     """
     Генерирует полный набор карт для одного игрока.
+    Возраст определяется bio-картой — она пикается первой,
+    дальше по нему фильтруются остальные карты.
+    Карты с 'requires' выпадают только если у игрока уже есть нужные карты.
     """
-    cards = []
-    for field in FIELD_POOLS:
-        item = _pick_card(
-            field, role_tag, gender, used_ids, rng,
-            strict_tag=(field == "profession")
+    last_local: set[str] = set()
+    chosen: dict[str, dict] = {}
+
+    for _ in range(10):  # ретраи на случай «обратных» зависимостей
+        local_used = set(used_ids)
+        last_local = local_used
+
+        # 1) bio — определяет возраст
+        bio_item = _pick_card(
+            "bio", role_tag, gender, age=None,
+            used_ids=local_used, rng=rng, chosen_keys=set(),
+        )
+        bio_age = next(
+            (a for a in bio_item.get("age", ["neutral"]) if a != "neutral"),
+            "neutral",
         )
 
-        cards.append(PlayerCard(
+        chosen = {"bio": bio_item}
+        chosen_keys: set[tuple[str, str]] = {("bio", bio_item["id"])}
+
+        # 2) остальные карты — с учётом возраста и уже выбранного
+        for field in FIELD_POOLS:
+            if field == "bio":
+                continue
+            item = _pick_card(
+                field, role_tag, gender, age=bio_age,
+                used_ids=local_used, rng=rng,
+                chosen_keys=chosen_keys,
+                strict_tag=(field == "profession"),
+            )
+            chosen[field] = item
+            chosen_keys.add((field, item["id"]))
+
+        # 3) финальная проверка (вдруг зависимость указывает «вперёд»)
+        if all(_deps_met(f, it, chosen_keys) for f, it in chosen.items()):
+            used_ids.update(local_used)
+            return [
+                PlayerCard(
+                    id=f"{field}:{item['id']}",
+                    field=field,
+                    title=item["title"],
+                    description=item.get("description", ""),
+                )
+                for field, item in chosen.items()
+            ]
+
+    # если за 10 попыток не сошлось — отдаём что есть
+    used_ids.update(last_local)
+    return [
+        PlayerCard(
             id=f"{field}:{item['id']}",
             field=field,
             title=item["title"],
-            description=item.get("description", "")
-        ))
-
-    return cards
+            description=item.get("description", ""),
+        )
+        for field, item in chosen.items()
+    ]
 
 
 def _make_gender_list(total: int, rng: random.Random) -> list[str]:
