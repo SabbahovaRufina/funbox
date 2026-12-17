@@ -215,6 +215,8 @@ HEALTH = [
 	{"id": "Obsessive-compulsive disorder (severe symptoms)", "title": "Обсессивно-компульсивное расстройство (тяжелые симптомы)", "gender": "neutral", "roles": ["neutral"],
 	{"id": "Severe depression", "title": "Тяжелая депрессия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},"age": ["neutral"]},
 	{"id": "Drug addiction (moderate severity)", "title": "Наркомания (средняя степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Chlamydiosis", "title": "Хламидиоз", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Hepatitis B", "title": "Гепатит В", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 ]
 
 
