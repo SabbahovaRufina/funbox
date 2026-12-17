@@ -383,7 +383,7 @@ FACT = [
 ]
 
 
-LABEL = [
+SPECIAL = [
     {"id": "Leader", "title": "Лидер", "age":["neutral"], "description": "Твой голос считается за 2 всегда. Твой титул: лидер."},
     {"id": "Thrifty", "title": "Запасливый", "age":["neutral"], "description": "Ты получаешь дополнительную карту багажа. Твой титул: Запасливый."},
     {"id": "A multifaceted personality", "title": "Разносторонняя личность", "age":["neutral"], "description": "Ты получаешь дополнительную карту хобби. Твой титул: разносторонняя личность."},

@@ -1,7 +1,7 @@
 import random
 from app.models import Lobby
 from app.game.models import GameSession, Catastrophe, Role, PlayerCard, PlayerState, CARD_FIELDS
-from app.game.content import PROFESSION, HEALTH, BIO, HOBBY, PHOBIA, BAGGAGE, FACT, SPECIAL, CATASTROPHES, ROLES
+from app.game.content import PROFESSION, HEALTH, BIO, HOBBY, PSYCHE, BAGGAGE, FACT, SPECIAL, CATASTROPHES, ROLES
 from app.game.models import Phase
 import math
 
@@ -10,6 +10,7 @@ FIELD_POOLS = {
     "profession": PROFESSION,
     "health": HEALTH,
     "bio": BIO,
+    "psyche": PSYCHE,
     "hobby": HOBBY,
     "baggage": BAGGAGE,
     "fact": FACT,
