@@ -195,12 +195,9 @@ HEALTH = [
     {"id": "Missing a leg below the knee", "title": "Нет ноги до колена", "gender": "neutral", "roles": ["military"], "age": ["neutral"]},
     {"id": "Deafness", "title": "Глухота", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Broken arm", "title": "Сломана рука", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
-    {"id": "Schizophrenia (remission)", "title": "Шизофрения (ремиссия)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
-    {"id": "Schizophrenia (acute stage)", "title": "Шизофрения (острая стадия)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Mild cough of unclear origin", "title": "Слабый кашель неясного генеза", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Temporary dehydration and exhaustion", "title": "Временное обезвоживание и истощение", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Migraine (moderate severity)", "title": "Мигрень (средняя степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
-    {"id": "Anorexia", "title": "Анорексия", "gender": "female", "roles": ["neutral"], "age": ["young"]},
     {"id": "Scurvy", "title": "Цинга", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Lice", "title": "Вши", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Fever of unknown origin", "title": "Лихорадка неясного генеза", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
@@ -212,11 +209,13 @@ HEALTH = [
     {"id": "Mild cystitis", "title": "Легкий цистит", "gender": "female", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Pneumonia of unknown genesis", "title": "Пневмония неясного генеза", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Sleepwalking (severe form)", "title": "Лунатизм (сильная форма)", "roles": ["neutral"], "age": ["neutral"]},
-	{"id": "Obsessive-compulsive disorder (severe symptoms)", "title": "Обсессивно-компульсивное расстройство (тяжелые симптомы)", "gender": "neutral", "roles": ["neutral"],
-	{"id": "Severe depression", "title": "Тяжелая депрессия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},"age": ["neutral"]},
-	{"id": "Drug addiction (moderate severity)", "title": "Наркомания (средняя степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 	{"id": "Chlamydiosis", "title": "Хламидиоз", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 	{"id": "Hepatitis B", "title": "Гепатит В", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Myopia", "title": "Близорукость", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Farsightedness", "title": "Дальнозоркость", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Spinal curvature (moderate degree)", "title": "Искривление позвоночника (средняя степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Chronic maxillary sinusitis", "title": "Хронический гайморит", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Acne (severe)", "title": "Акне (тяжелая степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 ]
 
 
@@ -293,6 +292,12 @@ PSYCHE = [
 	{"id": "Obsessive-compulsive disorder (mild symptoms)", "title": "Обсессивно-компульсивное расстройство (лекие симптомы)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 	{"id": "Increased anxiety", "title": "Повышенная тревожность", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Insomnia (mild)", "title": "Бессоница (слабая степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Obsessive-compulsive disorder (severe symptoms)", "title": "Обсессивно-компульсивное расстройство (тяжелые симптомы)", "gender": "neutral", "roles": ["neutral"],"age": ["neutral"]},
+    {"id": "Severe depression", "title": "Тяжелая депрессия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Drug addiction (moderate severity)", "title": "Наркомания (средняя степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Schizophrenia (remission)", "title": "Шизофрения (ремиссия)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Schizophrenia (acute stage)", "title": "Шизофрения (острая стадия)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Anorexia", "title": "Анорексия", "gender": "female", "roles": ["neutral"], "age": ["young"]},
 ]
 
 
@@ -384,13 +389,14 @@ LABEL = [
     {"id": "A multifaceted personality", "title": "Разносторонняя личность", "age":["neutral"], "description": "Ты получаешь дополнительную карту хобби. Твой титул: разносторонняя личность."},
     {"id": "Eternal Student", "title": "Разносторонний профессионал", "age":["old"], "description": "Ты получаешь дополнительную карту профессии. Твой титул: разносторонний профессионал."},
     {"id": "Weak genetics", "title": "Слабая генетика", "age":["neutral"], "description": "Ты получаешь дополнительную карту болезни. Твой титул: слабая генетика."},
+    {"id": "Weak psyche", "title": "Слабая психика", "age":["neutral"], "description": "Ты получаешь дополнительную карту психики. Твой титул: слабая психика."},
     {"id": "Narrator", "title": "Рассказчик", "roles": ["neutral"], "description": "Ты получаешь дополнительную карту факта. Твой титул: рассказчик."},
     {"id": "Family Ties", "title": "Семейные узы", "gender": "male", "roles": ["neutral"], "description": "Ты женат на рандомном игроке женского пола. Вы не можете голосовать друг против друга. Твой титул: женат. Титул игрока: замужем."},
     {"id": "Misogynist", "title": "Женоненавистник", "gender": "male", "roles": ["neutral"], "description": "Ты можешь голосовать только против кандидатов женского пола. Твой титул: женоненавистник."},
     {"id": "Man-hater", "title": "Мужененавистница", "gender": "female", "roles": ["neutral"], "description": "Ты можешь голосовать только против кандидатов мужского пола. Твой титул: мужененавистница."},
-    {"id": "Keys to the little room", "title": "Ключи от коморки", "roles": ["neutral"], "description": "Ты получаешь дополнительную карту багажа 'ключи от коморки'. Эти ключи открывают бронебойную коморку в бункере с едой и водой запасом на год. Твой титул: хозяин коморки."},
-    {"id": "Healthy", "title": "Здоровый", "roles": ["neutral"], "description": ". Твой титул: здоровый."},
-    {"id": "Pregnant", "title": "Беременная", "roles": ["neutral"], "description": ". Твой титул: смельчак."},
+    {"id": "Physically healthy", "title": "Физически здоровый", "roles": ["neutral"], "description": ". Твой титул: физически здоровый."},
+    {"id": "Mentally healthy", "title": "Психически здоровый", "roles": ["neutral"], "description": ". Твой титул: психически здоровый."},
+    {"id": "Pregnant", "title": "Беременная", "roles": ["neutral"], "description": ". Твой титул: беременная."},
 ]
 
 
@@ -398,13 +404,17 @@ ACTION = [
     {"id": "Fertilizer", "title": "Осемeнитель", "gender": "male", "age":["middle"], "description": "От тебя стала беременной любой игрок женского пола. Твой титул: осеменитель. Титул игрока: беременна."},
     {"id": "Gossip", "title": "Сплетник", "age": ["neutral"], "description": "Ты принудительно раскрываешь нераскрытую карту факта у любого игрока. Твой титул: сплетник."},
     {"id": "Thief", "title": "Вор", "age": ["neutral"], "description": "Ты забираешь нераскрытую карту багажа любого игрока. Твой титул: вор."},
-    {"id": "A flash of rage", "title": "Пьяный буян", "roles": ["neutral"], "description": "Ты ломаешь руку любому игроку, который проголосовал против тебя. Ты получаешь флягу. Твой титул: пьяный буян."},
-    {"id": "A therapeutic person", "title": "Психолог", "roles": ["neutral"], "description": "Ты аннулируешь карту фобии у любого игрока. Твой титул: психолог."},
-    {"id": "An exchange? An exchange.", "title": "Мена? Мена.", "age": ["neutral"], "description": "Ты забираешь раскрытый багаж любого игрока взамен на сигаретку. Твой титул: мена? мена."},
-    {"id": "A Second Chance", "title": "Второй шанс", "roles": ["neutral"], "description": "Ты аннулируешь все голоса против себя, если по результатам голосования ты должен выбыть. Действует 1 раз. Твой титул: второй шанс."},
+    {"id": "Hot-tempered", "title": "Вспыльчивый", "roles": ["neutral"], "description": "Ты ломаешь руку любому игроку, который проголосовал против тебя. Твой титул: вспыльчивый."},
+    {"id": "A therapeutic person", "title": "Психолог", "roles": ["neutral"], "description": "Ты аннулируешь карту психики у любого игрока. Твой титул: психолог."},
+    {"id": "An exchange? An exchange.", "title": "Мена? Мена.", "age": ["neutral"], "description": "Ты забираешь раскрытый багаж любого игрока взамен на сигаретку."},
+    {"id": "A Second Chance", "title": "Второй шанс", "roles": ["neutral"], "description": "Ты аннулируешь все голоса против себя, если по результатам голосования ты должен выбыть."},
     {"id": "Healing Powers", "title": "Целитель", "roles": ["magic"], "description": "Ты аннулируешь карту здоровья у любого игрока. Твой титул: целитель."},
     {"id": "Fake diploma", "title": "Поддельный диплом", "roles": ["neutral"], "description": "Ты заменяешь раскрытую профессию у любого игрока на рандомную. Титул игрока: лжец."},
-    {"id": "A weighty argument", "title": "Весомый аргумент", "roles": ["neutral"], "description": "Ты единолично решаешь, кто будет изгнан в первом голосовании на выбывание (эквивалентно 100 голосам). Твой титул: весомый аргумент."},
+    {"id": "A weighty argument", "title": "Весомый аргумент", "roles": ["neutral"], "description": "Ты решаешь, кто будет изгнан в голосовании на выбывание (эквивалентно 100 голосам)."},
+    {"id": "Buddy", "title": "Приятель", "roles": ["neutral"], "description": "Ты делишься своей картой хобби с другим игроком. У вас теперь общие интересы. Твой титул: приятель."},
+    {"id": "Keys to the little room", "title": "Ключи от коморки", "roles": ["neutral"], "description": "Ты получаешь дополнительную карту багажа 'ключи от коморки'. Эти ключи открывают бронебойную коморку в бункере с едой и водой запасом на год. Твой титул: хозяин коморки."},
+    {"id": "Please remain silent", "title": "Просьба помолчать", "roles": ["neutral"], "description": "Ты аннулируешь голоса любого игрока в текущем голосовании."},
+    {"id": "I can do that too", "title": "Я тоже так умею", "roles": ["neutral"], "description": "Ты повторяешь действие игрока, произошедшее в текущем голосовании (Рубик)."},
 ]
 
 
