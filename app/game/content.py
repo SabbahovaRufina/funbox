@@ -17,11 +17,15 @@ AGE_TAGS = {"young", "middle", "old", "neutral"}
 
 PROFESSION = [
     # МЕДИКИ
-    {"id": "Surgeon", "title": "Хирург", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
+    {"id": "Cardiac surgeon", "title": "Кардиохирург", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
+	{"id": "Neurosurgeon", "title": "Нейрохирург", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
+	{"id": "Plastic surgeon", "title": "Пластический хирург", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
     {"id": "Military doctor", "title": "Военный врач", "gender": "neutral", "roles": ["medical", "military"], "age": ["neutral"]},
     {"id": "Ophthalmologist", "title": "Офтальмолог", "gender": "neutral", "roles": ["medical"], "age": ["neutral"]},
-    {"id": "Nurse", "title": "Медсестра", "gender": "neutral", "roles": ["medical"], "age": ["young"]},
+    {"id": "Procedural nurse", "title": "Процедурная медицинская сестра", "gender": "female", "roles": ["medical"], "age": ["young"]},
+	{"id": "Operating room nurse", "title": "Операционная медицинская сестра", "gender": "female", "roles": ["medical"], "age": ["young"]},
     {"id": "Paramedic", "title": "Фельдшер", "gender": "neutral", "roles": ["medical"], "age": ["young", "middle"]},
+	{"id": "Proctologist", "title": "Проктолог", "gender": "neutral", "roles": ["medical"], "age": ["young", "middle"]},
     {"id": "Obstetrician-gynecologist", "title": "Акушер-гинеколог", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
     {"id": "Expert in narcology", "title": "Нарколог", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
     {"id": "Nutritionist", "title": "Диетолог", "gender": "neutral", "roles": ["medical"], "age": ["neutral"]},
@@ -42,6 +46,7 @@ PROFESSION = [
 	{"id": "Psychotherapist", "title": "Психотерапевт", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
 	{"id": "Endocrinologist", "title": "Эндокринолог", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
 	{"id": "Ultrasound specialist", "title": "Узист", "gender": "neutral", "roles": ["medical"], "age": ["middle", "old"]},
+	{"id": "Medical Laboratory Technician", "title": "Медицинский лабораторный техник", "gender": "neutral", "roles": ["medical"], "age": ["young"]},
     # ИНЖЕНЕРЫ
     {"id": "Electrical Engineer", "title": "Инженер-электрик", "gender": "neutral", "roles": ["engineering"], "age": ["neutral"]},
     {"id": "Mechanical Engineer", "title": "Инженер-механик", "gender": "neutral", "roles": ["engineering"], "age": ["middle", "old"]},
