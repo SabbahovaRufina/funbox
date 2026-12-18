@@ -136,6 +136,7 @@ PROFESSION = [
     {"id": "Soapmaker", "title": "Мыловар", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Tailor", "title": "Портной", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Jeweler", "title": "Ювелир", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Toastmaster", "title": "Тамада", "gender": "neutral", "roles": ["neutral"], "age": ["middle", "old"]},
 ]
 
 
@@ -220,6 +221,7 @@ HEALTH = [
 	{"id": "Knee osteoarthritis", "title": "Артроз коленного сустава", "gender": "neutral", "roles": ["neutral"], "age": ["old"]},
 	{"id": "Tachycardia", "title": "Тахикардия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 	{"id": "Cellulite", "title": "Целлюлит", "gender": "female", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Allergy to animal fur", "title": "Аллергия на шерсть животных", "gender": "female", "roles": ["neutral"], "age": ["neutral"]},
 ]
 
 
@@ -249,11 +251,15 @@ HOBBY = [
     {"id": "Automotive Mechanics", "title": "Автомеханика", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Pistol shooting", "title": "Стрельба из пистолета", "gender": "neutral", "roles": ["military", "survival"], "age": ["neutral"]},
     {"id": "Production of homemade alcoholic beverages", "title": "Изготовление домашних алкогольных напитков", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
-    {"id": "Hiking", "title": "Походы", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+    {"id": "Hiking", "title": "Пеший туризм", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Psychology and Esotericism", "title": "Психология и эзотерика", "gender": "neutral", "roles": ["magic", "social"], "age": ["neutral"]},
     {"id": "Custom candle making", "title": "Изготовление свечей на заказ", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Folk medicine", "title": "Народная медицина", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Custom sewing", "title": "Шитье на заказ", "gender": "female", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Construction of a country house", "title": "Строительство дачного дома", "gender": "male", "roles": ["craft"], "age": ["neutral"]},
+	{"id": "3D printing", "title": "3D-печать", "gender": "neutral", "roles": ["craft"], "age": ["neutral"]},
+	{"id": "Meditative practices", "title": "Медитативные практики", "gender": "neutral", "roles": ["magic", "social"], "age": ["neutral"]},
+	{"id": "Ufology", "title": "Уфология", "gender": "neutral", "roles": ["magic"], "age": ["neutral"]},
 ]
 
 
@@ -316,7 +322,7 @@ BAGGAGE = [
     {"id": "An Encyclopedia of Everything in 3 Volumes", "title": "Энциклопедия обо всем в 3 томах", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Guitar", "title": "Гитара", "gender": "neutral", "roles": ["social"], "age": ["neutral"]},
     {"id": "The Hive and the Bees", "title": "Улей и пчелы", "gender": "neutral", "roles": ["survival"], "age": ["neutral"]},
-    {"id": "Knife collection", "title": "Коллекция ножей", "gender": "neutral", "roles": ["military"], "age": ["neutral"]},
+    {"id": "Collection of knives and scissors", "title": "Коллекция ножей и ножниц", "gender": "neutral", "roles": ["military"], "age": ["neutral"]},
     {"id": "A large, comfortable sofa", "title": "Комфортабельный большой диван", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Ropes and crates of soap", "title": "Веревки и ящики с мылом", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "A pistol and a supply of bullets", "title": "Пистолет и запас пуль", "gender": "neutral", "roles": ["military"], "age": ["neutral"]},
@@ -348,6 +354,7 @@ BAGGAGE = [
     {"id": "A supply of antibiotics and painkillers", "title": "Запас антибиотиков и обезболивающих", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Gasoline canisters", "title": "Канистры с бензином", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "A collection of traps and poisons", "title": "Набор капканов и ядов", "gender": "neutral", "roles": ["survival"], "age": ["neutral"]},
+	{"id": "Hookah and hookah kit", "title": "Кальян и набор кальянщика", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 ]
 
 
