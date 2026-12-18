@@ -192,7 +192,7 @@ HEALTH = [
     {"id": "Strabismus", "title": "Косоглазие", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Excessive hairiness", "title": "Повышенная волосатость", "gender": "male", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Flatulence", "title": "Метеоризм", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
-    {"id": "Missing a leg below the knee", "title": "Нет ноги до колена", "gender": "neutral", "roles": ["military"], "age": ["neutral"]},
+    {"id": "Leg amputated to the knee", "title": "Ампутирована нога до колена", "gender": "neutral", "roles": ["military"], "age": ["neutral"]},
     {"id": "Deafness", "title": "Глухота", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Broken arm", "title": "Сломана рука", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Mild cough of unclear origin", "title": "Слабый кашель неясного генеза", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
@@ -216,6 +216,9 @@ HEALTH = [
     {"id": "Spinal curvature (moderate degree)", "title": "Искривление позвоночника (средняя степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Chronic maxillary sinusitis", "title": "Хронический гайморит", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
     {"id": "Acne (severe)", "title": "Акне (тяжелая степень)", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Iron deficiency anemia", "title": "Железодефицитная анемия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Knee osteoarthritis", "title": "Артроз коленного сустава", "gender": "neutral", "roles": ["neutral"], "age": ["old"]},
+	{"id": "Tachycardia", "title": "Тахикардия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 ]
 
 
