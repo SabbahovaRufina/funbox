@@ -219,6 +219,7 @@ HEALTH = [
 	{"id": "Iron deficiency anemia", "title": "Железодефицитная анемия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
 	{"id": "Knee osteoarthritis", "title": "Артроз коленного сустава", "gender": "neutral", "roles": ["neutral"], "age": ["old"]},
 	{"id": "Tachycardia", "title": "Тахикардия", "gender": "neutral", "roles": ["neutral"], "age": ["neutral"]},
+	{"id": "Cellulite", "title": "Целлюлит", "gender": "female", "roles": ["neutral"], "age": ["neutral"]},
 ]
 
 
