@@ -493,10 +493,10 @@ CATASTROPHES = [
         "title": "Чума",
         "description": plague1_description,
         "bunker": plague1_bunker,
-        "required_roles": plague1_required_roles,   # список, не строка
+        "required_roles": plague1_required_roles,
         "goals": plague1_goals,
         # порядок = порядок приоритета в required_roles
-        "role_roles": ["medical", "engineering", "survival", "scout", "social", "military"],
+        "role_tags": ["medical", "engineering", "survival", "scout", "social", "military"],
     },
 ]
 
