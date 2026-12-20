@@ -15,8 +15,8 @@
 
   body {
     font-family: system-ui, sans-serif;
-    font-size: 24px;              /* базовая 1.5× от 16px */
-    max-width: 1200px;            /* шире — чтобы 3 колонки не теснились */
+    font-size: 24px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0;
 
@@ -32,7 +32,6 @@
 
   .hidden { display: none !important; }
 
-  /* --- Общие панели --- */
   #pre-lobby, #lobby, #phase-box {
     background: var(--white-glass);
     backdrop-filter: blur(10px);
@@ -61,7 +60,6 @@
   .status.ok { color: #2f855a; }
   .status.bad { color: #c53030; }
 
-  /* --- Кнопки --- */
   button {
     padding: 14px 26px;
     font-size: 22px;
@@ -105,7 +103,6 @@
     font-weight: 600;
   }
 
-  /* --- Список игроков в лобби --- */
   ul#players { list-style: none; padding: 0; margin: 14px 0; }
   ul#players li {
     padding: 10px 14px;
@@ -115,7 +112,6 @@
   }
   ul#players li.muted { color: var(--graphite-light); font-style: italic; }
 
-  /* --- Верхнее меню --- */
   .top-bar {
     display: flex;
     align-items: center;
@@ -149,18 +145,29 @@
     font-size: 19px;
     font-weight: 600;
     color: var(--graphite-light);
-    flex: 1;
     text-align: right;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-width: 35%;
+    margin-left: auto;
   }
   .turn-order .current { color: var(--rose); }
 
-  /* --- Контент вкладок --- */
+  .phase-hint {
+    text-align: right;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--rose);
+    padding: 6px 16px 0 16px;
+    min-height: 22px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .tab-content { padding: 20px; }
 
-  /* --- Карточка катастрофы --- */
   .catastrophe-box {
     background: var(--white-glass);
     backdrop-filter: blur(10px);
@@ -190,7 +197,7 @@
     font-weight: 800;
     color: var(--rose);
   }
-  .multiline { white-space: pre-line; }   /* сохраняем \n из контента */
+  .multiline { white-space: pre-line; }
 
   .roles-list { list-style: none; padding: 0; margin: 0; }
   .roles-list li {
@@ -215,19 +222,18 @@
   }
 
   .ready-banner {
-  background: var(--white-glass);
-  backdrop-filter: blur(10px);
-  padding: 14px 20px;
-  margin: 16px;
-  border-radius: 10px;
-  border: 1px solid var(--rose);
-  font-size: 20px;
-  color: var(--rose);
-  text-align: center;
-  font-weight: 600;
-}
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    padding: 14px 20px;
+    margin: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--rose);
+    font-size: 20px;
+    color: var(--rose);
+    text-align: center;
+    font-weight: 600;
+  }
 
-  /* --- Кандидаты: сетка по 3 в ряд --- */
   #candidates-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -268,13 +274,11 @@
     font-style: italic;
   }
 
-  /* --- Контейнер пилюль: поток как текст --- */
   .cards-flow {
     line-height: 2;
     font-size: 18px;
   }
 
-  /* --- Пилюли --- */
   .card-pill {
     display: inline-block;
     padding: 5px 14px;
@@ -311,7 +315,82 @@
     vertical-align: 1px;
   }
 
-  /* --- Лог --- */
+  .voting-panel {
+    background: var(--white-glass);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--rose);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+  }
+  .voting-panel h3 {
+    margin: 0 0 14px 0;
+    color: var(--rose);
+    font-size: 22px;
+    font-weight: 800;
+    border-bottom: 1px solid var(--rose-light);
+    padding-bottom: 10px;
+  }
+  .voting-panel .empty {
+    color: var(--graphite-light);
+    font-size: 17px;
+    font-style: italic;
+    text-align: center;
+    padding: 12px 0;
+  }
+  .vote-row { margin: 10px 0; }
+  .vote-voters {
+    font-size: 13px;
+    color: var(--graphite-light);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+  .vote-bar-wrap {
+    background: rgba(0,0,0,0.05);
+    border-radius: 6px;
+    overflow: hidden;
+    height: 34px;
+    position: relative;
+  }
+  .vote-bar {
+    background: var(--rose);
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.3s;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vote-bar-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vote-bar-count {
+    margin-left: 10px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.25);
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+
   #log {
     color: rgba(255,255,255,0.65);
     font-size: 16px;
@@ -324,13 +403,11 @@
 </head>
 <body>
 
-<!-- Pre-lobby: создание лобби -->
 <div id="pre-lobby">
   <h1>Хост</h1>
   <button id="create">Создать лобби</button>
 </div>
 
-<!-- Lobby: код, игроки, старт -->
 <div id="lobby" class="hidden">
   <h1>Хост</h1>
   <p>Код лобби: <span id="code" class="code">—</span></p>
@@ -343,7 +420,6 @@
   <span id="start-hint"></span>
 </div>
 
-<!-- Game screen: вкладки + таймер + очередь -->
 <div id="game-screen" class="hidden">
   <div class="top-bar">
     <button id="btn-catastrophe" class="active">Катастрофа</button>
@@ -351,12 +427,12 @@
     <span class="timer" id="timer">—</span>
     <div class="turn-order" id="turn-order" title="Очередь хода">—</div>
   </div>
+  <div class="phase-hint" id="phase-hint"></div>
 
   <div id="ready-banner" class="ready-banner hidden">
     <span id="ready-status-text">0 / 0 готовы</span>
   </div>
 
-  <!-- Вкладка: Катастрофа -->
   <div id="tab-catastrophe" class="tab-content">
     <div class="catastrophe-box">
       <h3 id="catastrophe-title">—</h3>
@@ -384,15 +460,17 @@
     </div>
   </div>
 
-  <!-- Вкладка: Кандидаты -->
   <div id="tab-candidates" class="tab-content hidden">
     <div id="candidates-list">
       <p class="candidate empty" id="candidates-empty">Пока никого…</p>
     </div>
+    <div id="voting-panel" class="voting-panel hidden">
+      <h3>Голосование</h3>
+      <div id="voting-bars"></div>
+    </div>
   </div>
 </div>
 
-<!-- Фаза -->
 <div id="phase-box" class="hidden">
   <h2 style="margin:0; font-size:32px;">Фаза: <span id="phase-name">—</span></h2>
 </div>
@@ -400,7 +478,7 @@
 <pre id="log"></pre>
 
 <script>
-const MIN_PLAYERS = 3;   // было 6
+const MIN_PLAYERS = 3;
 
 let ws = null;
 let currentCode = null;
@@ -412,6 +490,20 @@ let currentPlayerId = null;
 
 let timerInterval = null;
 let deadlineLocal = 0;
+
+const eliminatedSet = new Set();
+let votesByTarget = {};
+let votingActive = false;
+let currentVotingRound = null;
+
+const FIELD_ORDER = ['profession', 'bio', 'health', 'psyche', 'hobby', 'baggage', 'fact', 'special'];
+function sortCards(cards) {
+  return [...cards].sort((a, b) => {
+    const ai = FIELD_ORDER.indexOf(a.field);
+    const bi = FIELD_ORDER.indexOf(b.field);
+    return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+  });
+}
 
 const $ = (id) => document.getElementById(id);
 const log = (s) => { $('log').textContent += s + '\n'; $('log').scrollTop = $('log').scrollHeight; };
@@ -426,6 +518,25 @@ function setStatus(text, cls) {
   const el = $('ws-status');
   el.textContent = 'Соединение: ' + text;
   el.className = 'status ' + (cls || '');
+}
+
+function setPhaseHint(text) {
+  $('phase-hint').textContent = text || '';
+}
+
+function pluralRu(n, one, few, many) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return one;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+  return many;
+}
+
+function votingHintText(eliminations) {
+  const e = eliminations || 0;
+  if (e <= 0) return 'Голосование на изгнание 0 игроков';
+  if (e === 1) return 'Голосование на изгнание 1 игрока: выберите 1 игрока';
+  return 'Голосование на изгнание 2 игроков: выберите до 2 игроков';
 }
 
 $('btn-catastrophe').onclick = () => {
@@ -549,7 +660,7 @@ function renderCatastrophe(data) {
 
 function renderCandidates() {
   const box = $('candidates-list');
-  const ids = Object.keys(playerNames);
+  const ids = Object.keys(playerNames).filter(pid => !eliminatedSet.has(pid));
 
   if (ids.length === 0) {
     box.innerHTML = '<p class="candidate empty">Пока никого…</p>';
@@ -559,7 +670,7 @@ function renderCandidates() {
   box.innerHTML = '';
   for (const pid of ids) {
     const name = playerNames[pid] || pid;
-    const cards = revealedCards[pid] || [];
+    const cards = sortCards(revealedCards[pid] || []);
 
     const div = document.createElement('div');
     div.className = 'candidate';
@@ -580,6 +691,49 @@ function renderCandidates() {
 
     div.innerHTML = inner;
     box.appendChild(div);
+  }
+}
+
+function renderVotingPanel() {
+  const panel = $('voting-panel');
+  if (!votingActive) {
+    panel.classList.add('hidden');
+    return;
+  }
+  panel.classList.remove('hidden');
+
+  const bars = $('voting-bars');
+  bars.innerHTML = '';
+
+  const entries = [];
+  for (const [tid, voters] of Object.entries(votesByTarget)) {
+    if (voters.length > 0) entries.push([tid, voters]);
+  }
+  entries.sort((a, b) => b[1].length - a[1].length);
+
+  if (entries.length === 0) {
+    bars.innerHTML = '<p class="empty">Пока никто не проголосовал…</p>';
+    return;
+  }
+
+  const maxVotes = entries[0][1].length;
+  for (const [tid, voters] of entries) {
+    const name = playerNames[tid] || tid;
+    const voterNames = voters.map(vid => playerNames[vid] || vid);
+    const pct = Math.max(6, (voters.length / maxVotes) * 100);
+
+    const row = document.createElement('div');
+    row.className = 'vote-row';
+    row.innerHTML = `
+      <div class="vote-voters" title="${escapeHtml(voterNames.join(', '))}">${escapeHtml(voterNames.join(', '))}</div>
+      <div class="vote-bar-wrap">
+        <div class="vote-bar" style="width: ${pct.toFixed(1)}%">
+          <span class="vote-bar-name">${escapeHtml(name)}</span>
+          <span class="vote-bar-count">${voters.length}</span>
+        </div>
+      </div>
+    `;
+    bars.appendChild(row);
   }
 }
 
@@ -668,13 +822,6 @@ function connectHost(code) {
       currentPlayerId = null;
       renderTurnOrder();
       log(`Круг ${d.round_number} завершён`);
-    } else if (t === 'phase_changed') {
-      $('phase-box').classList.remove('hidden');
-      $('phase-name').textContent = d.phase;
-      stopTimer();
-      currentOrder = [];
-      currentPlayerId = null;
-      renderTurnOrder();
 
     } else if (t === 'ready_update') {
       $('ready-banner').classList.remove('hidden');
@@ -683,11 +830,64 @@ function connectHost(code) {
       $('ready-status-text').textContent = names.length
         ? `Готовы: ${names.join(', ')} (${ids.length} / ${d.total})`
         : `0 / ${d.total} готовы`;
+
     } else if (t === 'reveal_started') {
       $('ready-banner').classList.add('hidden');
+      votingActive = false;
+      currentVotingRound = null;
+      $('voting-panel').classList.add('hidden');
+      $('timer').classList.remove('hidden');
+      $('turn-order').classList.remove('hidden');
       currentOrder = d.order || [];
       setCurrentPlayer(d.current_player_id);
       startTimer(d.deadline_in);
+      const lim = d.reveal_limit || 1;
+      setPhaseHint(`Раскройте ${lim} ${pluralRu(lim, 'карту', 'карты', 'карт')} и расскажите о себе`);
+
+    } else if (t === 'voting_started') {
+      votingActive = true;
+      currentVotingRound = {
+        round: d.round_number,
+        eliminations: d.eliminations || 0,
+      };
+      votesByTarget = {};
+      stopTimer();
+      currentOrder = [];
+      currentPlayerId = null;
+      renderTurnOrder();
+      $('timer').classList.add('hidden');
+      $('turn-order').classList.add('hidden');
+      setPhaseHint(votingHintText(d.eliminations));
+      renderVotingPanel();
+      $('btn-candidates').click();
+
+    } else if (t === 'vote_cast') {
+      const voter = d.voter_id;
+      const targets = d.target_ids || [];
+      for (const tid of targets) {
+        if (!votesByTarget[tid]) votesByTarget[tid] = [];
+        if (!votesByTarget[tid].includes(voter)) votesByTarget[tid].push(voter);
+      }
+      renderVotingPanel();
+
+    } else if (t === 'voting_finished') {
+      for (const pid of (d.eliminated || [])) eliminatedSet.add(pid);
+      votingActive = false;
+      currentVotingRound = null;
+      votesByTarget = {};
+      $('voting-panel').classList.add('hidden');
+      renderCandidates();
+
+    } else if (t === 'phase_changed') {
+      $('phase-box').classList.remove('hidden');
+      $('phase-name').textContent = d.phase === 'finished' ? 'Игра окончена' : d.phase;
+      stopTimer();
+      currentOrder = [];
+      currentPlayerId = null;
+      renderTurnOrder();
+      votingActive = false;
+      $('voting-panel').classList.add('hidden');
+      setPhaseHint('');
 
     } else if (t === 'error') {
       if (d.reason === 'not_enough_players') {
@@ -735,7 +935,7 @@ $('create').onclick = async () => {
     const { code } = await r.json();
 
     currentCode = code;
-    localStorage.setItem('jackbox:host_code', code);   // ─── новое ───
+    localStorage.setItem('jackbox:host_code', code);
     $('code').textContent = code;
     $('pre-lobby').classList.add('hidden');
     $('lobby').classList.remove('hidden');

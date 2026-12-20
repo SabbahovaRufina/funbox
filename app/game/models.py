@@ -54,7 +54,7 @@ class Phase(str, Enum):
 @dataclass
 class Vote:
     voter_id: str
-    target_id: str | None
+    target_ids: list[str] = field(default_factory=list)  # [] = воздержался
 
 
 @dataclass
@@ -70,6 +70,15 @@ class RevealRound:
 
 
 @dataclass
+class VotingRound:
+    round_number: int          # 1..4
+    eliminations: int          # сколько выбывает в этом раунде
+    votes: dict[str, Vote] = field(default_factory=dict)
+    finished: bool = False
+    eliminated: list[str] = field(default_factory=list)  # выбывшие именно в этом раунде
+
+
+@dataclass
 class GameSession:
     code: str
     catastrophe: Catastrophe
@@ -79,8 +88,8 @@ class GameSession:
     phase: Phase = field(default_factory=lambda: Phase.SETUP)
 
     # голосование
-    votes: dict[str, Vote] = field(default_factory=dict)  # voter_id -> Vote
-    voting_round: int = 1
+    voting_round: VotingRound | None = None
+    starting_count: int = 0
     eliminated: list[str] = field(default_factory=list)  # id изгнанных
 
     # раскрытие карт

@@ -232,4 +232,5 @@ def generate_game(lobby: Lobby) -> GameSession:
         roles=role_pool,
         players=players,
         phase=Phase.SETUP,
+        starting_count=total,
     )

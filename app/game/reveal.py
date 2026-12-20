@@ -66,7 +66,8 @@ def start_reveal_round(game: GameSession, duration: int = 60) -> RevealRound:
 
     order = [
         pid for pid, st in game.players.items()
-        if len(revealed_for(game, pid)) < len(st.cards)
+        if pid not in game.eliminated
+           and len(revealed_for(game, pid)) < len(st.cards)
     ]
     random.shuffle(order)
 
@@ -128,6 +129,9 @@ def apply_reveal(
     лишние/невалидные card_ids отбрасываются, добираются случайные до лимита,
     если auto=True (или если после валидных ничего не осталось и ход завершается).
     """
+    if player_id in game.eliminated:
+        return RevealResult(ok=False, reason="eliminated")
+    
     r = game.reveal_round
     if not r or r.finished:
         return RevealResult(ok=False, reason="no_active_round")

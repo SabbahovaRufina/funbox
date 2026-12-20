@@ -10,6 +10,7 @@ from .manager import manager
 from .models import MIN_PLAYERS
 from .game.generator import generate_game
 from .game import reveal as reveal_mod
+from .game import voting
 from .game.models import Phase
 
 app = FastAPI(title="Jackbox Lite")
@@ -21,7 +22,7 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 # реестр фоновых задач по коду лобби (чтобы не плодить дубли)
 _reveal_tasks: dict[str, asyncio.Task] = {}
 _reveal_tick_tasks: dict[str, asyncio.Task] = {}
-# локи на игру (по коду лобби) — защита от гонок reveal
+# локи на игру (по коду лобби) — защита от гонок reveal/голосования
 _game_locks: dict[str, asyncio.Lock] = {}
 
 GRACE_SECONDS = 300.0
@@ -285,8 +286,60 @@ async def handle_player_message(code: str, player_id: str, msg: dict) -> None:
             },
         })
 
+        # Обычное раскрытие не двигает ход (ход двигает таймаут),
+        # поэтому result.round_finished здесь всегда False.
+        # Оставлено на будущее / для auto-пути.
         if result.round_finished:
             await _on_reveal_round_finished(code)
+        return
+
+    # --- голосование ---
+    if mtype in ("cast_vote", "abstain_vote"):
+        lobby = lobby_store.get(code)
+        if not lobby or not lobby.game:
+            return
+        game = lobby.game
+        if game.phase != Phase.VOTING:
+            await manager.send_to_player(code, player_id, {
+                "type": "error", "data": {"reason": "wrong_phase"},
+            })
+            return
+
+        if mtype == "abstain_vote":
+            target_ids: list[str] = []
+        else:
+            raw = msg.get("data", {}).get("target_ids", [])
+            target_ids = raw if isinstance(raw, list) else []
+
+        async with _game_lock(code):
+            result = voting.cast_vote(game, player_id, target_ids)
+
+        if not result.ok:
+            await manager.send_to_player(code, player_id, {
+                "type": "error", "data": {"reason": result.reason},
+            })
+            return
+
+        vote = game.voting_round.votes.get(player_id) if game.voting_round else None
+        final_targets = list(vote.target_ids) if vote else []
+
+        # всем — кто за кого (в реальном времени)
+        await manager.broadcast_all(code, {
+            "type": "vote_cast",
+            "data": {
+                "voter_id": player_id,
+                "target_ids": final_targets,
+            },
+        })
+        # игроку — подтверждение
+        await manager.send_to_player(code, player_id, {
+            "type": "vote_ack",
+            "data": {"target_ids": final_targets},
+        })
+
+        if result.all_voted:
+            await _try_finish_voting(code)
+        return
 
 
 def _start_reveal_timeout_task(code: str) -> None:
@@ -296,7 +349,7 @@ def _start_reveal_timeout_task(code: str) -> None:
 
     1. Если для этого лобби уже есть активный таймер — отменяет его (чтобы не было дублей).
     2. Определяет on_event — что делать, когда время выйдет
-       (разослать сообщение о таймауте и передать ход следующему).
+       (разослать сообщение о таймауте и передать ход следующему / закрыть раунд).
     3. Запускает фоновую задачу и сохраняет её в реестре _reveal_tasks.
     """
     old = _reveal_tasks.pop(code, None)
@@ -305,7 +358,14 @@ def _start_reveal_timeout_task(code: str) -> None:
 
     async def on_event(c: str, evt: dict) -> None:
         await manager.broadcast_all(c, evt)
-        if "next_player_id" in evt["data"] and evt["data"]["next_player_id"]:
+
+        # Раунд закончился по таймауту последнего игрока — переходим к голосованию.
+        if evt["data"].get("round_finished"):
+            await _on_reveal_round_finished(c)
+            return
+
+        # Передали ход следующему игроку — рассылаем reveal_turn.
+        if evt["data"].get("next_player_id"):
             lobby = lobby_store.get(c)
             if lobby and lobby.game:
                 r = lobby.game.reveal_round
@@ -317,7 +377,6 @@ def _start_reveal_timeout_task(code: str) -> None:
                     "type": "reveal_turn",
                     "data": {
                         "current_player_id": evt["data"]["next_player_id"],
-                        # было: lobby.game.reveal_round.duration
                         "deadline_in": remaining,
                     },
                 })
@@ -391,6 +450,91 @@ def _card_public(game, player_id: str, card_id: str) -> dict:
     return {"id": card_id}
 
 
+def _voting_started_payload(game, vr) -> dict:
+    return {
+        "round_number": vr.round_number,
+        "eliminations": vr.eliminations,
+        "total_rounds": voting.TOTAL_ROUNDS,
+        "alive_ids": voting.alive_players(game),
+    }
+
+
+async def _broadcast_voting_started(code: str) -> None:
+    lobby = lobby_store.get(code)
+    if not lobby or not lobby.game or not lobby.game.voting_round:
+        return
+    await manager.broadcast_all(code, {
+        "type": "voting_started",
+        "data": _voting_started_payload(lobby.game, lobby.game.voting_round),
+    })
+
+
+async def _start_voting(code: str) -> None:
+    """Переводит игру в фазу голосования и рассылает voting_started."""
+    lobby = lobby_store.get(code)
+    if not lobby or not lobby.game:
+        return
+    game = lobby.game
+    voting.start_voting_round(game)
+    await _broadcast_voting_started(code)
+
+
+async def _try_finish_voting(code: str) -> None:
+    """Если все живые проголосовали — закрывает раунд и запускает следующий этап."""
+    lobby = lobby_store.get(code)
+    if not lobby or not lobby.game:
+        return
+    game = lobby.game
+    if game.phase != Phase.VOTING:
+        return
+
+    if not voting.all_alive_voted(game):
+        return
+
+    async with _game_lock(code):
+        eliminated = voting.finish_voting_round(game)
+        vr = game.voting_round
+
+    await _on_voting_finished(code, eliminated, vr)
+
+
+async def _on_voting_finished(code: str, eliminated: list[str], vr) -> None:
+    lobby = lobby_store.get(code)
+    if not lobby or not lobby.game:
+        return
+    game = lobby.game
+
+    await manager.broadcast_all(code, {
+        "type": "voting_finished",
+        "data": {
+            "round_number": vr.round_number if vr else 0,
+            "eliminated": list(eliminated),
+        },
+    })
+
+    # 4 этапа: reveal → vote. После 4-го голосования — FINISHED.
+    if game.reveal_rounds_done >= voting.TOTAL_ROUNDS:
+        game.phase = Phase.FINISHED
+        await manager.broadcast_all(code, {
+            "type": "phase_changed", "data": {"phase": "finished"},
+        })
+        return
+
+    # Иначе — следующий reveal-раунд.
+    rr = reveal_mod.start_reveal_round(game, duration=60)
+    await manager.broadcast_all(code, {
+        "type": "reveal_started",
+        "data": {
+            "round_number": rr.round_number,
+            "reveal_limit": rr.reveal_limit,
+            "order": rr.order,
+            "current_player_id": reveal_mod.current_player_id(game),
+            "deadline_in": max(0, round(rr.deadline - time.monotonic())) if rr.deadline else 0,
+        },
+    })
+    _start_reveal_timeout_task(code)
+
+
 async def _on_reveal_round_finished(code: str) -> None:
     lobby = lobby_store.get(code)
     if not lobby or not lobby.game:
@@ -405,33 +549,9 @@ async def _on_reveal_round_finished(code: str) -> None:
         },
     })
 
-    # Дальше два варианта:
-    #  A) авто-старт следующего круга (пока у кого-то есть нераскрытые карты)
-    #  B) ждать команды хоста
-    # Возьмём A с лимитом: пока есть у кого раскрывать — следующий круг.
-    has_unrevealed = any(
-        len(reveal_mod.revealed_for(game, pid)) < len(st.cards)
-        for pid, st in game.players.items()
-    )
-    if has_unrevealed:
-        rr = reveal_mod.start_reveal_round(game, duration=60)
-        await manager.broadcast_all(code, {
-            "type": "reveal_started",
-            "data": {
-                "round_number": rr.round_number,
-                "reveal_limit": rr.reveal_limit,
-                "order": rr.order,
-                "current_player_id": reveal_mod.current_player_id(game),
-                # было: "deadline_in": rr.duration,
-                "deadline_in": max(0, round(rr.deadline - time.monotonic())) if rr.deadline else 0,
-            },
-        })
-        _start_reveal_timeout_task(code)
-    else:
-        game.phase = Phase.VOTING
-        await manager.broadcast_all(code, {
-            "type": "phase_changed", "data": {"phase": "voting"},
-        })
+    # Всегда после reveal — голосование (4 этапа: reveal → vote).
+    await _start_voting(code)
+
 
 def _start_reveal_tick_task(code: str) -> None:
     """
@@ -467,6 +587,48 @@ def _start_reveal_tick_task(code: str) -> None:
     _reveal_tick_tasks[code] = asyncio.create_task(run())
 
 
+async def _send_voting_snapshot_to_host(code: str, g) -> None:
+    """Досылает хосту состояние голосования (для реконнекта)."""
+    vr = g.voting_round
+    if not vr:
+        return
+    await manager.send_to_host(code, {
+        "type": "voting_started",
+        "data": _voting_started_payload(g, vr),
+    })
+    for voter_id, vote in vr.votes.items():
+        await manager.send_to_host(code, {
+            "type": "vote_cast",
+            "data": {"voter_id": voter_id, "target_ids": list(vote.target_ids)},
+        })
+    if vr.finished:
+        await manager.send_to_host(code, {
+            "type": "voting_finished",
+            "data": {"round_number": vr.round_number, "eliminated": list(vr.eliminated)},
+        })
+
+
+async def _send_voting_snapshot_to_player(code: str, player_id: str, g) -> None:
+    """Досылает игроку состояние голосования (для реконнекта)."""
+    vr = g.voting_round
+    if not vr:
+        return
+    await manager.send_to_player(code, player_id, {
+        "type": "voting_started",
+        "data": _voting_started_payload(g, vr),
+    })
+    for voter_id, vote in vr.votes.items():
+        await manager.send_to_player(code, player_id, {
+            "type": "vote_cast",
+            "data": {"voter_id": voter_id, "target_ids": list(vote.target_ids)},
+        })
+    if vr.finished:
+        await manager.send_to_player(code, player_id, {
+            "type": "voting_finished",
+            "data": {"round_number": vr.round_number, "eliminated": list(vr.eliminated)},
+        })
+
+
 async def _send_host_snapshot(code: str) -> None:
     """Отправляет хосту полное состояние — для реконнекта после F5."""
     lobby = lobby_store.get(code)
@@ -488,6 +650,19 @@ async def _send_host_snapshot(code: str) -> None:
     })
     await manager.send_to_host(code, {"type": "game_started", "data": {}})
 
+    # Сначала — все раскрытые карты (это нужно для отображения кандидатов).
+    for pid, ids in g.revealed.items():
+        if not ids:
+            continue
+        await manager.send_to_host(code, {
+            "type": "cards_revealed",
+            "data": {
+                "player_id": pid,
+                "cards": [_card_public(g, pid, cid) for cid in ids],
+            },
+        })
+
+    # Затем — состояние текущей фазы.
     if g.phase == Phase.REVEAL and g.reveal_round and not g.reveal_round.finished:
         rr = g.reveal_round
         await manager.send_to_host(code, {
@@ -500,28 +675,18 @@ async def _send_host_snapshot(code: str) -> None:
                 "deadline_in": _remaining_seconds(g),
             },
         })
-
-    elif g.phase == Phase.VOTING:
-        await manager.send_to_host(code, {
-            "type": "phase_changed", "data": {"phase": "voting"},
-        })
+    elif g.phase in (Phase.VOTING, Phase.FINISHED):
+        await _send_voting_snapshot_to_host(code, g)
+        if g.phase == Phase.FINISHED:
+            await manager.send_to_host(code, {
+                "type": "phase_changed", "data": {"phase": "finished"},
+            })
     elif g.phase == Phase.SETUP:
         await manager.send_to_host(code, {
             "type": "ready_update",
             "data": _ready_payload(g),
         })
 
-
-    for pid, ids in g.revealed.items():
-        if not ids:
-            continue
-        await manager.send_to_host(code, {
-            "type": "cards_revealed",
-            "data": {
-                "player_id": pid,
-                "cards": [_card_public(g, pid, cid) for cid in ids],
-            },
-        })
 
 async def _send_player_snapshot(code: str, player_id: str) -> None:
     """Отправляет игроку полное состояние — для реконнекта после F5."""
@@ -567,6 +732,19 @@ async def _send_player_snapshot(code: str, player_id: str) -> None:
 
     await manager.send_to_player(code, player_id, {"type": "game_started", "data": {}})
 
+    # Сначала — все раскрытые карты (игроку нужно для вкладки голосования).
+    for pid, ids in g.revealed.items():
+        if not ids:
+            continue
+        await manager.send_to_player(code, player_id, {
+            "type": "cards_revealed",
+            "data": {
+                "player_id": pid,
+                "cards": [_card_public(g, pid, cid) for cid in ids],
+            },
+        })
+
+    # Затем — состояние текущей фазы.
     if g.phase == Phase.REVEAL and g.reveal_round and not g.reveal_round.finished:
         rr = g.reveal_round
         await manager.send_to_player(code, player_id, {
@@ -579,27 +757,18 @@ async def _send_player_snapshot(code: str, player_id: str) -> None:
                 "deadline_in": _remaining_seconds(g),
             },
         })
-
-    elif g.phase == Phase.VOTING:
-        await manager.send_to_player(code, player_id, {
-            "type": "phase_changed", "data": {"phase": "voting"},
-        })
+    elif g.phase in (Phase.VOTING, Phase.FINISHED):
+        await _send_voting_snapshot_to_player(code, player_id, g)
+        if g.phase == Phase.FINISHED:
+            await manager.send_to_player(code, player_id, {
+                "type": "phase_changed", "data": {"phase": "finished"},
+            })
     elif g.phase == Phase.SETUP:
         await manager.send_to_player(code, player_id, {
             "type": "ready_update",
             "data": _ready_payload(g),
         })
 
-    for pid, ids in g.revealed.items():
-        if not ids:
-            continue
-        await manager.send_to_player(code, player_id, {
-            "type": "cards_revealed",
-            "data": {
-                "player_id": pid,
-                "cards": [_card_public(g, pid, cid) for cid in ids],
-            },
-        })
 
 async def _cleanup_player_later(code: str, player_id: str, grace: float) -> None:
     """Через grace секунд удаляет игрока, если он так и не вернулся."""
@@ -619,7 +788,11 @@ async def _cleanup_player_later(code: str, player_id: str, grace: float) -> None
             await _broadcast_ready_update(code)
             if g.players and all(s.ready for s in g.players.values()):
                 await _start_first_reveal(code)
+        elif g and g.phase == Phase.VOTING:
+            # Ушедший игрок больше не «живой» — вдруг теперь все проголосовали.
+            await _try_finish_voting(code)
     lobby_store.delete_if_empty(code)
+
 
 async def _cleanup_lobby_later(code: str, grace: float) -> None:
     """Через grace секунд удаляет лобби, если хост и игроки не вернулись."""
@@ -658,4 +831,3 @@ def _catastrophe_payload(game, lobby) -> dict:
         "capacity": game.capacity,
         "players_count": lobby.count_players(),
     }
-
